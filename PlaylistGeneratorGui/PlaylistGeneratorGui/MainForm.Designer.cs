@@ -334,6 +334,7 @@
             unixFormat_CheckBox.Text = "Use Unix Path Separators?";
             unixFormat_CheckBox.TextAlign = ContentAlignment.MiddleCenter;
             unixFormat_CheckBox.UseVisualStyleBackColor = true;
+            unixFormat_CheckBox.CheckStateChanged += UseUnix_Changed;
             // 
             // playlistOutput_Panel
             // 
@@ -374,6 +375,7 @@
             selectPlaylistOutputPath_Button.TabIndex = 6;
             selectPlaylistOutputPath_Button.Text = "Select";
             selectPlaylistOutputPath_Button.UseVisualStyleBackColor = true;
+            selectPlaylistOutputPath_Button.Click += ChoosePlaylistOutputPath_Click;
             // 
             // musicRoot_Panel
             // 
@@ -414,6 +416,7 @@
             selectMusicRootPath_Button.TabIndex = 7;
             selectMusicRootPath_Button.Text = "Select";
             selectMusicRootPath_Button.UseVisualStyleBackColor = true;
+            selectMusicRootPath_Button.Click += ChooseMusicRootPath_Click;
             // 
             // server_FlowLayoutPanel
             // 

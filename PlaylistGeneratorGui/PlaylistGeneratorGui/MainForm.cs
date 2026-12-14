@@ -70,6 +70,25 @@ namespace PlaylistGeneratorGui
 
         #endregion
 
+        #region Program Options
+
+        private void ChoosePlaylistOutputPath_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void ChooseMusicRootPath_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void UseUnix_Changed(object sender, EventArgs e)
+        {
+
+        }
+
+        #endregion
+
         #endregion
 
     }
