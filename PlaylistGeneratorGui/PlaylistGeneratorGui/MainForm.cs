@@ -7,6 +7,7 @@ namespace PlaylistGeneratorGui
         private PlaylistCollection mAllPlaylists = new PlaylistCollection(new List<Autoplaylist>(), new List<Manualplaylist>());
         private string mPlaylistOutputPath;
         private string mLocalMusicRootPath;
+        private string mServerUri;
         private bool mUnix = true;
 
         public MainForm()
@@ -135,6 +136,11 @@ namespace PlaylistGeneratorGui
                 mLocalMusicRootPath = rootPath;
                 musicRoot_TextBox.Text = mLocalMusicRootPath;
             }
+        }
+
+        private void ServerTextChanged(object sender, EventArgs e)
+        {
+            mServerUri = serverUri_TextBox.Text.Trim();
         }
 
         private void UseUnix_Changed(object sender, EventArgs e)

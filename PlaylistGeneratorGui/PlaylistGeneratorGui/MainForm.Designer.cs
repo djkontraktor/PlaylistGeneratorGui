@@ -446,6 +446,7 @@
             serverUri_TextBox.Name = "serverUri_TextBox";
             serverUri_TextBox.Size = new Size(343, 23);
             serverUri_TextBox.TabIndex = 7;
+            serverUri_TextBox.TextChanged += ServerTextChanged;
             // 
             // MainForm
             // 
