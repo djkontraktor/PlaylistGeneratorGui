@@ -1,0 +1,7 @@
+﻿Features:
+
+- Import/export playlist XML def file
+- Autoplaylist GUI editor
+- Manualplaylist GUI editor
+- Library tag enumeration, store to a file? (With last updated history)?
+- Homepage has manual string entries for common vars like server address, etc
