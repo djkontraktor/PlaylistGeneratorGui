@@ -1,18 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
+﻿using PlaylistGenerator;
 
 namespace PlaylistGeneratorGui
 {
     public partial class ManualplaylistForm : Form
     {
-        public ManualplaylistForm()
+        private Manualplaylist mPlaylist;
+
+        public ManualplaylistForm(Manualplaylist playlist)
         {
             InitializeComponent();
+            mPlaylist = playlist;
         }
     }
 }
