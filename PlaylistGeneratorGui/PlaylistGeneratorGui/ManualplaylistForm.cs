@@ -17,6 +17,7 @@ namespace PlaylistGeneratorGui
             playlist_DataGridView.Columns.Add("track", "Track");
             playlist_DataGridView.Columns.Add("artist", "Artist");
             playlist_DataGridView.Columns.Add("album", "Album");
+            playlist_DataGridView.Columns.Add("path", "path");
 
             foreach (DataGridViewColumn col in playlist_DataGridView.Columns)
             {
@@ -24,6 +25,7 @@ namespace PlaylistGeneratorGui
             }
 
             playlist_DataGridView.Columns["index"].SortMode = DataGridViewColumnSortMode.Programmatic;
+            playlist_DataGridView.Columns["path"].Visible = false;
 
             mPlaylist = playlist;
             mLocalMusicRoot = localMusicRoot;
@@ -61,6 +63,7 @@ namespace PlaylistGeneratorGui
             row.Cells["track"].Value = track.Title;
             row.Cells["artist"].Value = track.Artist;
             row.Cells["album"].Value = track.Album;
+            row.Cells["path"].Value = track.Path;
 
             // Keep a reference to the original Track.
             row.Tag = track;
@@ -189,7 +192,7 @@ namespace PlaylistGeneratorGui
 
                 if (track != null)
                 {
-                    playlist_DataGridView.Rows.Add(i, track.Title, track.Artist, track.Album);
+                    playlist_DataGridView.Rows.Add(i, track.Title, track.Artist, track.Album, track.Path);
                     i++;
                 }
             }
