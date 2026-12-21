@@ -168,7 +168,15 @@ namespace PlaylistGeneratorGui
 
         private void GeneratePlaylists_Click(object sender, EventArgs e)
         {
+            ProgramOptions options = new ProgramOptions();
 
+            options.PlaylistXmlPath = mPlaylistXmlPath;
+            options.PlaylistSavePath = playlistOutputPath_TextBox.Text.Trim();
+            options.LocalMusicRootPath = musicRoot_TextBox.Text.Trim();
+            options.ServerUri = serverUri_TextBox.Text.Trim();
+            options.UseUnixFormat = unixFormat_CheckBox.Checked;
+
+            PlaylistWriter.WritePlaylistCollection(options, mAllPlaylists, LibraryCacher.CachedLibrary);
         }
 
         #endregion
