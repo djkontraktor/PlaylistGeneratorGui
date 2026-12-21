@@ -38,6 +38,7 @@ namespace PlaylistGeneratorGui
         private void PopulateControls()
         {
             name_TextBox.Text = mPlaylist.Name;
+            relativePath_TextBox.Text = mPlaylist.RelativePath;
             string filterExpression = mPlaylist.FilterExpression;
             filterExpression_TextBox.Text = filterExpression;
             LintFilterExpression(filterExpression);
@@ -97,6 +98,7 @@ namespace PlaylistGeneratorGui
         private void OkClick(object sender, EventArgs e)
         {
             mPlaylist.Name = name_TextBox.Text.Trim();
+            mPlaylist.RelativePath = Path.Combine(relativePath_TextBox.Text.Trim());
             mPlaylist.FilterExpression = filterExpression_TextBox.Text.Trim();
             this.DialogResult = DialogResult.OK;
             this.Close();

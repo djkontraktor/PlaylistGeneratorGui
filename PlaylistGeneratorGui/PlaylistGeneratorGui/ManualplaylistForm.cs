@@ -39,6 +39,7 @@ namespace PlaylistGeneratorGui
             mPlaylist = playlist;
             mLocalMusicRoot = localMusicRoot;
             playlistName_TextBox.Text = playlist.Name;
+            relativePath_TextBox.Text = playlist.RelativePath;
             PopulateControls();
         }
 
@@ -182,6 +183,7 @@ namespace PlaylistGeneratorGui
         private void OkClick(object sender, EventArgs e)
         {
             mPlaylist.Name = playlistName_TextBox.Text.Trim();
+            mPlaylist.RelativePath = Path.Combine(relativePath_TextBox.Text.Trim());
             mPlaylist.Tracklist.Clear();
 
             foreach (DataGridViewRow row in playlist_DataGridView.Rows)

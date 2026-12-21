@@ -38,6 +38,8 @@
             lower_SplitContainer = new SplitContainer();
             buttons_FlowLayoutPanel = new FlowLayoutPanel();
             ok_Button = new Button();
+            relativePath_Label = new Label();
+            relativePath_TextBox = new TextBox();
             ((System.ComponentModel.ISupportInitialize)viewers_SplitContainer).BeginInit();
             viewers_SplitContainer.Panel1.SuspendLayout();
             viewers_SplitContainer.Panel2.SuspendLayout();
@@ -131,6 +133,8 @@
             // 
             header_FlowLayoutPanel.Controls.Add(playlistName_Label);
             header_FlowLayoutPanel.Controls.Add(playlistName_TextBox);
+            header_FlowLayoutPanel.Controls.Add(relativePath_Label);
+            header_FlowLayoutPanel.Controls.Add(relativePath_TextBox);
             header_FlowLayoutPanel.Dock = DockStyle.Fill;
             header_FlowLayoutPanel.Location = new Point(0, 0);
             header_FlowLayoutPanel.Name = "header_FlowLayoutPanel";
@@ -196,6 +200,24 @@
             ok_Button.UseVisualStyleBackColor = true;
             ok_Button.Click += OkClick;
             // 
+            // relativePath_Label
+            // 
+            relativePath_Label.AutoSize = true;
+            relativePath_Label.Dock = DockStyle.Fill;
+            relativePath_Label.Location = new Point(356, 0);
+            relativePath_Label.Name = "relativePath_Label";
+            relativePath_Label.Size = new Size(78, 29);
+            relativePath_Label.TabIndex = 2;
+            relativePath_Label.Text = "Relative Path:";
+            relativePath_Label.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // relativePath_TextBox
+            // 
+            relativePath_TextBox.Location = new Point(440, 3);
+            relativePath_TextBox.Name = "relativePath_TextBox";
+            relativePath_TextBox.Size = new Size(249, 23);
+            relativePath_TextBox.TabIndex = 3;
+            // 
             // ManualplaylistForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -235,5 +257,7 @@
         private Button ok_Button;
         private Label playlistName_Label;
         private TextBox playlistName_TextBox;
+        private Label relativePath_Label;
+        private TextBox relativePath_TextBox;
     }
 }
