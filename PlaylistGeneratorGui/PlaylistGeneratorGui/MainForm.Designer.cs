@@ -58,9 +58,11 @@
             localMusicRootPath_Label = new Label();
             musicRoot_TextBox = new TextBox();
             selectMusicRootPath_Button = new Button();
+            scan_Button = new Button();
             server_FlowLayoutPanel = new FlowLayoutPanel();
             serverUri_Label = new Label();
             serverUri_TextBox = new TextBox();
+            lastScan_Label = new Label();
             ((System.ComponentModel.ISupportInitialize)playlists_SplitContainer).BeginInit();
             playlists_SplitContainer.Panel1.SuspendLayout();
             playlists_SplitContainer.Panel2.SuspendLayout();
@@ -382,6 +384,8 @@
             musicRoot_Panel.Controls.Add(localMusicRootPath_Label);
             musicRoot_Panel.Controls.Add(musicRoot_TextBox);
             musicRoot_Panel.Controls.Add(selectMusicRootPath_Button);
+            musicRoot_Panel.Controls.Add(scan_Button);
+            musicRoot_Panel.Controls.Add(lastScan_Label);
             musicRoot_Panel.Dock = DockStyle.Fill;
             musicRoot_Panel.FlowDirection = FlowDirection.TopDown;
             musicRoot_Panel.Location = new Point(3, 166);
@@ -418,6 +422,16 @@
             selectMusicRootPath_Button.UseVisualStyleBackColor = true;
             selectMusicRootPath_Button.Click += ChooseMusicRootPath_Click;
             // 
+            // scan_Button
+            // 
+            scan_Button.Location = new Point(3, 76);
+            scan_Button.Name = "scan_Button";
+            scan_Button.Size = new Size(98, 23);
+            scan_Button.TabIndex = 8;
+            scan_Button.Text = "Scan Library";
+            scan_Button.UseVisualStyleBackColor = true;
+            scan_Button.Click += ScanLibrary_Click;
+            // 
             // server_FlowLayoutPanel
             // 
             server_FlowLayoutPanel.Controls.Add(serverUri_Label);
@@ -447,6 +461,15 @@
             serverUri_TextBox.Size = new Size(343, 23);
             serverUri_TextBox.TabIndex = 7;
             serverUri_TextBox.TextChanged += ServerTextChanged;
+            // 
+            // lastScan_Label
+            // 
+            lastScan_Label.AutoSize = true;
+            lastScan_Label.Location = new Point(3, 102);
+            lastScan_Label.Name = "lastScan_Label";
+            lastScan_Label.Size = new Size(93, 15);
+            lastScan_Label.TabIndex = 9;
+            lastScan_Label.Text = "Last Scan: Never";
             // 
             // MainForm
             // 
@@ -521,5 +544,7 @@
         private Button selectMusicRootPath_Button;
         private Button selectPlaylistOutputPath_Button;
         private FlowLayoutPanel server_FlowLayoutPanel;
+        private Button scan_Button;
+        private Label lastScan_Label;
     }
 }

@@ -37,6 +37,7 @@
             buttons_FlowLayoutPanel = new FlowLayoutPanel();
             ok_Button = new Button();
             status_Label = new Label();
+            filterCount_Label = new Label();
             ((System.ComponentModel.ISupportInitialize)outer_SplitContainer).BeginInit();
             outer_SplitContainer.Panel1.SuspendLayout();
             outer_SplitContainer.Panel2.SuspendLayout();
@@ -131,6 +132,7 @@
             // buttons_FlowLayoutPanel
             // 
             buttons_FlowLayoutPanel.Controls.Add(ok_Button);
+            buttons_FlowLayoutPanel.Controls.Add(filterCount_Label);
             buttons_FlowLayoutPanel.Controls.Add(status_Label);
             buttons_FlowLayoutPanel.Dock = DockStyle.Fill;
             buttons_FlowLayoutPanel.FlowDirection = FlowDirection.RightToLeft;
@@ -152,11 +154,20 @@
             // status_Label
             // 
             status_Label.AutoSize = true;
-            status_Label.Location = new Point(344, 0);
+            status_Label.Location = new Point(178, 0);
             status_Label.Name = "status_Label";
             status_Label.Size = new Size(39, 15);
             status_Label.TabIndex = 1;
             status_Label.Text = "Status";
+            // 
+            // filterCount_Label
+            // 
+            filterCount_Label.AutoSize = true;
+            filterCount_Label.Location = new Point(223, 0);
+            filterCount_Label.Name = "filterCount_Label";
+            filterCount_Label.Size = new Size(160, 15);
+            filterCount_Label.TabIndex = 2;
+            filterCount_Label.Text = "Number of Tracks Selected: 0";
             // 
             // AutoplaylistForm
             // 
@@ -193,5 +204,6 @@
         private TextBox name_TextBox;
         private TextBox filterExpression_TextBox;
         private Label status_Label;
+        private Label filterCount_Label;
     }
 }

@@ -9,10 +9,33 @@ namespace PlaylistGeneratorGui
         private string mLocalMusicRootPath;
         private string mServerUri;
         private bool mUnix = true;
+        private DateTime mLastScan = DateTime.MinValue;
 
         public MainForm()
         {
             InitializeComponent();
+
+            ProgramOptions options = PlaylistGenerator.ProgramBootstrap.Init();
+
+            mPlaylistOutputPath = options.PlaylistSavePath;
+            playlistOutputPath_TextBox.Text = mPlaylistOutputPath;
+            mLocalMusicRootPath = options.LocalMusicRootPath;
+            musicRoot_TextBox.Text = mLocalMusicRootPath;
+            mServerUri = options.ServerUri;
+            serverUri_TextBox.Text = mServerUri;
+            mUnix = options.UseUnixFormat;
+            unixFormat_CheckBox.Checked = mUnix;
+
+            mLastScan = LibraryCacher.LoadLastSave();
+            UpdateScanTime();
+
+            if (Directory.Exists(mLocalMusicRootPath))
+            {
+                LibraryScanner scanner = new LibraryScanner(mLocalMusicRootPath);
+                scanner.Scan();
+            }
+
+            scan_Button.Enabled = Directory.Exists(mLocalMusicRootPath);
 
             ConfigureGrid(autoPlaylists_DataGridView);
             ConfigureGrid(manualPlaylists_DataGridView);
@@ -73,7 +96,7 @@ namespace PlaylistGeneratorGui
 
             if (selected != null)
             {
-                ManualplaylistForm editor = new ManualplaylistForm(selected);
+                ManualplaylistForm editor = new ManualplaylistForm(selected, mLocalMusicRootPath);
                 editor.ShowDialog();
             }
         }
@@ -116,6 +139,20 @@ namespace PlaylistGeneratorGui
 
         #region Program Options
 
+        private void ScanLibrary_Click(object sender, EventArgs e)
+        {
+            LibraryScanner scanner = new LibraryScanner(mLocalMusicRootPath);
+            scanner.Scan();
+            LibraryCacher.UpdateSavedCache();
+            mLastScan = DateTime.Now;
+            UpdateScanTime();
+        }
+
+        private void UpdateScanTime()
+        {
+            lastScan_Label.Text = $"Last Scan: {mLastScan.ToString()}";
+        }
+
         private void ChoosePlaylistOutputPath_Click(object sender, EventArgs e)
         {
             string outPath = PromptSelectDirectory("Choose a Playlist Output Path");
@@ -136,6 +173,8 @@ namespace PlaylistGeneratorGui
                 mLocalMusicRootPath = rootPath;
                 musicRoot_TextBox.Text = mLocalMusicRootPath;
             }
+
+            scan_Button.Enabled = Directory.Exists(mLocalMusicRootPath);
         }
 
         private void ServerTextChanged(object sender, EventArgs e)
@@ -229,6 +268,6 @@ namespace PlaylistGeneratorGui
         }
 
         #endregion
-
+        
     }
 }

@@ -15,6 +15,7 @@ namespace PlaylistGeneratorGui
         private Autoplaylist mPlaylist;
         private bool mFilterOk = false;
         private bool mNameOk = false;
+        private int mFilteredTrackCount = 0;
 
         public AutoplaylistForm(Autoplaylist playlist)
         {
@@ -26,7 +27,12 @@ namespace PlaylistGeneratorGui
         private void FilterExpressionTextChanged(object sender, EventArgs e)
         {
             string filterExpression = filterExpression_TextBox.Text.Trim();
-            mFilterOk = LintFilterExpression(filterExpression);
+            LintFilterExpression(filterExpression);
+
+            if (mFilterOk)
+            {
+                EnumerateFilterExpression(filterExpression);
+            }
         }
 
         private void PopulateControls()
@@ -34,11 +40,17 @@ namespace PlaylistGeneratorGui
             name_TextBox.Text = mPlaylist.Name;
             string filterExpression = mPlaylist.FilterExpression;
             filterExpression_TextBox.Text = filterExpression;
-            mFilterOk = LintFilterExpression(filterExpression);
+            LintFilterExpression(filterExpression);
+
+            if (mFilterOk)
+            {
+                EnumerateFilterExpression(filterExpression);
+            }
+
             mNameOk = !string.IsNullOrWhiteSpace(name_TextBox.Text.Trim());
         }
 
-        private bool LintFilterExpression(string filterExpression)
+        private void LintFilterExpression(string filterExpression)
         {
             ArgumentNullException.ThrowIfNull(filterExpression);
             bool valid = false;
@@ -55,12 +67,24 @@ namespace PlaylistGeneratorGui
             catch (Exception ex)
             {
                 message = "Error: " + ex.Message;
+                filterCount_Label.Text = string.Empty;
             }
 
             status_Label.Text = message;
             ok_Button.Enabled = valid && mNameOk;
 
-            return valid;
+            mFilterOk = valid;
+        }
+
+        private void EnumerateFilterExpression(string filterExpression)
+        {
+            Node expression = new QueryParser(filterExpression).Parse();
+
+            mFilteredTrackCount = LibraryCacher.CachedLibrary
+                        .Where(t => expression.Evaluate(t))
+                        .Count();
+
+            filterCount_Label.Text = $"Number of Tracks Selected: {mFilteredTrackCount}";
         }
 
         private void PlaylistNameChanged(object sender, EventArgs e)
