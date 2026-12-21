@@ -28,33 +28,50 @@
         /// </summary>
         private void InitializeComponent()
         {
-            splitContainer1 = new SplitContainer();
+            viewers_SplitContainer = new SplitContainer();
             playlist_DataGridView = new DataGridView();
             library_TreeView = new TreeView();
-            ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
-            splitContainer1.Panel1.SuspendLayout();
-            splitContainer1.Panel2.SuspendLayout();
-            splitContainer1.SuspendLayout();
+            outer_SplitContainer = new SplitContainer();
+            header_FlowLayoutPanel = new FlowLayoutPanel();
+            playlistName_Label = new Label();
+            playlistName_TextBox = new TextBox();
+            lower_SplitContainer = new SplitContainer();
+            buttons_FlowLayoutPanel = new FlowLayoutPanel();
+            ok_Button = new Button();
+            ((System.ComponentModel.ISupportInitialize)viewers_SplitContainer).BeginInit();
+            viewers_SplitContainer.Panel1.SuspendLayout();
+            viewers_SplitContainer.Panel2.SuspendLayout();
+            viewers_SplitContainer.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)playlist_DataGridView).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)outer_SplitContainer).BeginInit();
+            outer_SplitContainer.Panel1.SuspendLayout();
+            outer_SplitContainer.Panel2.SuspendLayout();
+            outer_SplitContainer.SuspendLayout();
+            header_FlowLayoutPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)lower_SplitContainer).BeginInit();
+            lower_SplitContainer.Panel1.SuspendLayout();
+            lower_SplitContainer.Panel2.SuspendLayout();
+            lower_SplitContainer.SuspendLayout();
+            buttons_FlowLayoutPanel.SuspendLayout();
             SuspendLayout();
             // 
-            // splitContainer1
+            // viewers_SplitContainer
             // 
-            splitContainer1.Dock = DockStyle.Fill;
-            splitContainer1.Location = new Point(0, 0);
-            splitContainer1.Name = "splitContainer1";
-            splitContainer1.Orientation = Orientation.Horizontal;
+            viewers_SplitContainer.Dock = DockStyle.Fill;
+            viewers_SplitContainer.Location = new Point(0, 0);
+            viewers_SplitContainer.Name = "viewers_SplitContainer";
+            viewers_SplitContainer.Orientation = Orientation.Horizontal;
             // 
-            // splitContainer1.Panel1
+            // viewers_SplitContainer.Panel1
             // 
-            splitContainer1.Panel1.Controls.Add(playlist_DataGridView);
+            viewers_SplitContainer.Panel1.Controls.Add(playlist_DataGridView);
             // 
-            // splitContainer1.Panel2
+            // viewers_SplitContainer.Panel2
             // 
-            splitContainer1.Panel2.Controls.Add(library_TreeView);
-            splitContainer1.Size = new Size(800, 450);
-            splitContainer1.SplitterDistance = 231;
-            splitContainer1.TabIndex = 0;
+            viewers_SplitContainer.Panel2.Controls.Add(library_TreeView);
+            viewers_SplitContainer.Size = new Size(800, 379);
+            viewers_SplitContainer.SplitterDistance = 193;
+            viewers_SplitContainer.TabIndex = 0;
             // 
             // playlist_DataGridView
             // 
@@ -72,7 +89,7 @@
             playlist_DataGridView.RowHeadersVisible = false;
             playlist_DataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             playlist_DataGridView.ShowEditingIcon = false;
-            playlist_DataGridView.Size = new Size(800, 231);
+            playlist_DataGridView.Size = new Size(800, 193);
             playlist_DataGridView.TabIndex = 0;
             playlist_DataGridView.DragDrop += PlaylistView_DragDrop;
             playlist_DataGridView.DragOver += PlaylistView_DragOver;
@@ -85,31 +102,138 @@
             library_TreeView.Dock = DockStyle.Fill;
             library_TreeView.Location = new Point(0, 0);
             library_TreeView.Name = "library_TreeView";
-            library_TreeView.Size = new Size(800, 215);
+            library_TreeView.Size = new Size(800, 182);
             library_TreeView.TabIndex = 0;
             library_TreeView.AfterSelect += SelectedTrack_Changed;
             library_TreeView.NodeMouseDoubleClick += TreeView_DoubleClickTrack;
+            // 
+            // outer_SplitContainer
+            // 
+            outer_SplitContainer.Dock = DockStyle.Fill;
+            outer_SplitContainer.FixedPanel = FixedPanel.Panel1;
+            outer_SplitContainer.IsSplitterFixed = true;
+            outer_SplitContainer.Location = new Point(0, 0);
+            outer_SplitContainer.Name = "outer_SplitContainer";
+            outer_SplitContainer.Orientation = Orientation.Horizontal;
+            // 
+            // outer_SplitContainer.Panel1
+            // 
+            outer_SplitContainer.Panel1.Controls.Add(header_FlowLayoutPanel);
+            // 
+            // outer_SplitContainer.Panel2
+            // 
+            outer_SplitContainer.Panel2.Controls.Add(lower_SplitContainer);
+            outer_SplitContainer.Size = new Size(800, 450);
+            outer_SplitContainer.SplitterDistance = 31;
+            outer_SplitContainer.TabIndex = 1;
+            // 
+            // header_FlowLayoutPanel
+            // 
+            header_FlowLayoutPanel.Controls.Add(playlistName_Label);
+            header_FlowLayoutPanel.Controls.Add(playlistName_TextBox);
+            header_FlowLayoutPanel.Dock = DockStyle.Fill;
+            header_FlowLayoutPanel.Location = new Point(0, 0);
+            header_FlowLayoutPanel.Name = "header_FlowLayoutPanel";
+            header_FlowLayoutPanel.Size = new Size(800, 31);
+            header_FlowLayoutPanel.TabIndex = 0;
+            // 
+            // playlistName_Label
+            // 
+            playlistName_Label.AutoSize = true;
+            playlistName_Label.Dock = DockStyle.Fill;
+            playlistName_Label.Location = new Point(3, 0);
+            playlistName_Label.Name = "playlistName_Label";
+            playlistName_Label.Size = new Size(82, 29);
+            playlistName_Label.TabIndex = 0;
+            playlistName_Label.Text = "Playlist Name:";
+            playlistName_Label.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // playlistName_TextBox
+            // 
+            playlistName_TextBox.Location = new Point(91, 3);
+            playlistName_TextBox.Name = "playlistName_TextBox";
+            playlistName_TextBox.Size = new Size(259, 23);
+            playlistName_TextBox.TabIndex = 1;
+            playlistName_TextBox.TextChanged += PlaylistNameChanged;
+            // 
+            // lower_SplitContainer
+            // 
+            lower_SplitContainer.Dock = DockStyle.Fill;
+            lower_SplitContainer.FixedPanel = FixedPanel.Panel2;
+            lower_SplitContainer.IsSplitterFixed = true;
+            lower_SplitContainer.Location = new Point(0, 0);
+            lower_SplitContainer.Name = "lower_SplitContainer";
+            lower_SplitContainer.Orientation = Orientation.Horizontal;
+            // 
+            // lower_SplitContainer.Panel1
+            // 
+            lower_SplitContainer.Panel1.Controls.Add(viewers_SplitContainer);
+            // 
+            // lower_SplitContainer.Panel2
+            // 
+            lower_SplitContainer.Panel2.Controls.Add(buttons_FlowLayoutPanel);
+            lower_SplitContainer.Size = new Size(800, 415);
+            lower_SplitContainer.SplitterDistance = 379;
+            lower_SplitContainer.TabIndex = 2;
+            // 
+            // buttons_FlowLayoutPanel
+            // 
+            buttons_FlowLayoutPanel.Controls.Add(ok_Button);
+            buttons_FlowLayoutPanel.Dock = DockStyle.Fill;
+            buttons_FlowLayoutPanel.FlowDirection = FlowDirection.RightToLeft;
+            buttons_FlowLayoutPanel.Location = new Point(0, 0);
+            buttons_FlowLayoutPanel.Name = "buttons_FlowLayoutPanel";
+            buttons_FlowLayoutPanel.Size = new Size(800, 32);
+            buttons_FlowLayoutPanel.TabIndex = 0;
+            // 
+            // ok_Button
+            // 
+            ok_Button.Location = new Point(722, 3);
+            ok_Button.Name = "ok_Button";
+            ok_Button.Size = new Size(75, 23);
+            ok_Button.TabIndex = 0;
+            ok_Button.Text = "OK";
+            ok_Button.UseVisualStyleBackColor = true;
+            ok_Button.Click += OkClick;
             // 
             // ManualplaylistForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
-            Controls.Add(splitContainer1);
+            Controls.Add(outer_SplitContainer);
             Name = "ManualplaylistForm";
             Text = "Manual Playlist Editor";
-            splitContainer1.Panel1.ResumeLayout(false);
-            splitContainer1.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)splitContainer1).EndInit();
-            splitContainer1.ResumeLayout(false);
+            viewers_SplitContainer.Panel1.ResumeLayout(false);
+            viewers_SplitContainer.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)viewers_SplitContainer).EndInit();
+            viewers_SplitContainer.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)playlist_DataGridView).EndInit();
+            outer_SplitContainer.Panel1.ResumeLayout(false);
+            outer_SplitContainer.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)outer_SplitContainer).EndInit();
+            outer_SplitContainer.ResumeLayout(false);
+            header_FlowLayoutPanel.ResumeLayout(false);
+            header_FlowLayoutPanel.PerformLayout();
+            lower_SplitContainer.Panel1.ResumeLayout(false);
+            lower_SplitContainer.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)lower_SplitContainer).EndInit();
+            lower_SplitContainer.ResumeLayout(false);
+            buttons_FlowLayoutPanel.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
 
-        private SplitContainer splitContainer1;
+        private SplitContainer viewers_SplitContainer;
         private DataGridView playlist_DataGridView;
         private TreeView library_TreeView;
+        private SplitContainer outer_SplitContainer;
+        private SplitContainer lower_SplitContainer;
+        private FlowLayoutPanel buttons_FlowLayoutPanel;
+        private FlowLayoutPanel header_FlowLayoutPanel;
+        private Button ok_Button;
+        private Label playlistName_Label;
+        private TextBox playlistName_TextBox;
     }
 }

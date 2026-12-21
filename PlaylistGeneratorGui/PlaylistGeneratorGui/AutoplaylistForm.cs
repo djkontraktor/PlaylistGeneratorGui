@@ -98,6 +98,7 @@ namespace PlaylistGeneratorGui
         {
             mPlaylist.Name = name_TextBox.Text.Trim();
             mPlaylist.FilterExpression = filterExpression_TextBox.Text.Trim();
+            this.DialogResult = DialogResult.OK;
             this.Close();
         }
     }

@@ -4,19 +4,30 @@ namespace PlaylistGeneratorGui
 {
     public partial class MainForm : Form
     {
+
+        #region Private Properties
+
         private PlaylistCollection mAllPlaylists = new PlaylistCollection(new List<Autoplaylist>(), new List<Manualplaylist>());
+        private string mPlaylistXmlPath;
         private string mPlaylistOutputPath;
         private string mLocalMusicRootPath;
         private string mServerUri;
         private bool mUnix = true;
         private DateTime mLastScan = DateTime.MinValue;
 
+        #endregion
+
+        #region Form Lifecycle
+
         public MainForm()
         {
             InitializeComponent();
 
-            ProgramOptions options = PlaylistGenerator.ProgramBootstrap.Init();
+            this.FormClosing += MainForm_FormClosing;
 
+            ProgramOptions options = AppData.Load(out bool _);
+
+            mPlaylistXmlPath = options.PlaylistXmlPath;
             mPlaylistOutputPath = options.PlaylistSavePath;
             playlistOutputPath_TextBox.Text = mPlaylistOutputPath;
             mLocalMusicRootPath = options.LocalMusicRootPath;
@@ -29,10 +40,9 @@ namespace PlaylistGeneratorGui
             mLastScan = LibraryCacher.LoadLastSave();
             UpdateScanTime();
 
-            if (Directory.Exists(mLocalMusicRootPath))
+            if (File.Exists(mPlaylistXmlPath))
             {
-                LibraryScanner scanner = new LibraryScanner(mLocalMusicRootPath);
-                scanner.Scan();
+                LoadPlaylistXml(mPlaylistXmlPath);
             }
 
             scan_Button.Enabled = Directory.Exists(mLocalMusicRootPath);
@@ -40,6 +50,21 @@ namespace PlaylistGeneratorGui
             ConfigureGrid(autoPlaylists_DataGridView);
             ConfigureGrid(manualPlaylists_DataGridView);
         }
+
+        private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            ProgramOptions options = new ProgramOptions();
+
+            options.PlaylistXmlPath = mPlaylistXmlPath;
+            options.PlaylistSavePath = playlistOutputPath_TextBox.Text.Trim();
+            options.LocalMusicRootPath = musicRoot_TextBox.Text.Trim();
+            options.ServerUri = serverUri_TextBox.Text.Trim();
+            options.UseUnixFormat = unixFormat_CheckBox.Checked;
+
+            AppData.Save(options);
+        }
+
+        #endregion
 
         #region Control Callbacks
 
@@ -66,8 +91,14 @@ namespace PlaylistGeneratorGui
 
             if (selected != null)
             {
-                AutoplaylistForm editor = new AutoplaylistForm(selected);
-                editor.ShowDialog();
+                using (AutoplaylistForm editor = new AutoplaylistForm(selected))
+                {
+                    if (editor.ShowDialog().Equals(DialogResult.OK))
+                    {
+                        mAllPlaylists.Autoplaylists.Remove(selected);
+                        mAllPlaylists.Autoplaylists.Add(editor.Playlist);
+                    }
+                }
             }
         }
 
@@ -96,8 +127,14 @@ namespace PlaylistGeneratorGui
 
             if (selected != null)
             {
-                ManualplaylistForm editor = new ManualplaylistForm(selected, mLocalMusicRootPath);
-                editor.ShowDialog();
+                using (ManualplaylistForm editor = new ManualplaylistForm(selected, mLocalMusicRootPath))
+                {
+                    if (editor.ShowDialog().Equals(DialogResult.OK))
+                    {
+                        mAllPlaylists.Manualplaylists.Remove(selected);
+                        mAllPlaylists.Manualplaylists.Add(editor.Playlist);
+                    }
+                }
             }
         }
 
@@ -105,19 +142,13 @@ namespace PlaylistGeneratorGui
 
         #region XML File
 
-        private async void ImportXml_Click(object sender, EventArgs e)
+        private void ImportXml_Click(object sender, EventArgs e)
         {
             string xmlPath = PromptXmlFileSelect();
 
             if (!string.IsNullOrWhiteSpace(xmlPath))
             {
-                mAllPlaylists = await XmlReader.Parse(xmlPath, "**YOURROOT**", "**YOURSAVEPATH**");
-
-                autoPlaylists_DataGridView.DataSource = null;
-                manualPlaylists_DataGridView.DataSource = null;
-
-                autoPlaylists_DataGridView.DataSource = mAllPlaylists.Autoplaylists;
-                manualPlaylists_DataGridView.DataSource = mAllPlaylists.Manualplaylists;
+                LoadPlaylistXml(xmlPath);
             }
         }
 
@@ -244,6 +275,18 @@ namespace PlaylistGeneratorGui
         #endregion
 
         #region Private Members
+
+        private void LoadPlaylistXml(string xmlPath)
+        {
+            mPlaylistXmlPath = xmlPath;
+            mAllPlaylists = XmlReader.Parse(xmlPath, "**YOURROOT**", "**YOURSAVEPATH**");
+
+            autoPlaylists_DataGridView.DataSource = null;
+            manualPlaylists_DataGridView.DataSource = null;
+
+            autoPlaylists_DataGridView.DataSource = mAllPlaylists.Autoplaylists;
+            manualPlaylists_DataGridView.DataSource = mAllPlaylists.Manualplaylists;
+        }
 
         private Autoplaylist GetSelectedAutoplaylist()
         {

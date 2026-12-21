@@ -4,6 +4,15 @@ namespace PlaylistGeneratorGui
 {
     public partial class ManualplaylistForm : Form
     {
+
+        public Manualplaylist Playlist
+        {
+            get
+            {
+                return mPlaylist;
+            }
+        }
+
         private Manualplaylist mPlaylist;
         private Track mSelectedTrack;
         private string mLocalMusicRoot;
@@ -29,10 +38,16 @@ namespace PlaylistGeneratorGui
 
             mPlaylist = playlist;
             mLocalMusicRoot = localMusicRoot;
+            playlistName_TextBox.Text = playlist.Name;
             PopulateControls();
         }
 
         #region Control Callbacks
+
+        private void PlaylistNameChanged(object sender, EventArgs e)
+        {
+            ok_Button.Enabled = !string.IsNullOrWhiteSpace(playlistName_TextBox.Text.Trim());
+        }
 
         private void SelectedTrack_Changed(object sender, TreeViewEventArgs e)
         {
@@ -162,6 +177,21 @@ namespace PlaylistGeneratorGui
 
             e.Handled = true;
             e.SuppressKeyPress = true;
+        }
+
+        private void OkClick(object sender, EventArgs e)
+        {
+            mPlaylist.Name = playlistName_TextBox.Text.Trim();
+            mPlaylist.Tracklist.Clear();
+
+            foreach (DataGridViewRow row in playlist_DataGridView.Rows)
+            {
+                string path = row.Cells["path"].Value.ToString();
+                mPlaylist.Tracklist.Add(path);
+            }
+
+            this.DialogResult = DialogResult.OK;
+            this.Close();
         }
 
         #endregion
