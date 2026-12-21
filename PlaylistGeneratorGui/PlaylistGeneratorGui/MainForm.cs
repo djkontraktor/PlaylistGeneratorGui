@@ -73,6 +73,7 @@ namespace PlaylistGeneratorGui
         private void AddAutoplaylist_Click(object sender, EventArgs e)
         {
             mAllPlaylists.Autoplaylists.Add(new Autoplaylist("New Autoplaylist", "", ""));
+            autoPlaylists_DataGridView.Invalidate();
         }
 
         private void RemoveAutoplaylist_Click(object sender, EventArgs e)
@@ -82,6 +83,7 @@ namespace PlaylistGeneratorGui
             if (selected != null)
             {
                 mAllPlaylists.Autoplaylists.Remove(selected);
+                autoPlaylists_DataGridView.Invalidate();
             }
         }
 
@@ -97,6 +99,7 @@ namespace PlaylistGeneratorGui
                     {
                         mAllPlaylists.Autoplaylists.Remove(selected);
                         mAllPlaylists.Autoplaylists.Add(editor.Playlist);
+                        autoPlaylists_DataGridView.Invalidate();
                     }
                 }
             }
@@ -109,6 +112,7 @@ namespace PlaylistGeneratorGui
         private void AddManualplaylist_Click(object sender, EventArgs e)
         {
             mAllPlaylists.Manualplaylists.Add(new Manualplaylist("New Manual Playlist", new List<string>(), ""));
+            manualPlaylists_DataGridView.Invalidate();
         }
 
         private void RemoveManualplaylist_Click(object sender, EventArgs e)
@@ -118,6 +122,7 @@ namespace PlaylistGeneratorGui
             if (selected != null)
             {
                 mAllPlaylists.Manualplaylists.Remove(selected);
+                manualPlaylists_DataGridView.Invalidate();
             }
         }
 
@@ -133,6 +138,7 @@ namespace PlaylistGeneratorGui
                     {
                         mAllPlaylists.Manualplaylists.Remove(selected);
                         mAllPlaylists.Manualplaylists.Add(editor.Playlist);
+                        manualPlaylists_DataGridView.Invalidate();
                     }
                 }
             }
