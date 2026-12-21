@@ -154,7 +154,12 @@ namespace PlaylistGeneratorGui
 
         private void ExportXml_Click(object sender, EventArgs e)
         {
+            string xmlPath = SelectXmlSavePath();
 
+            if (!string.IsNullOrWhiteSpace(xmlPath))
+            {
+                SavePlaylistXml(xmlPath);
+            }
         }
 
         #endregion
@@ -251,6 +256,26 @@ namespace PlaylistGeneratorGui
             }
         }
 
+        private static string SelectXmlSavePath()
+        {
+            using (SaveFileDialog dialog = new SaveFileDialog())
+            {
+                dialog.Title = "Save XML File";
+                dialog.Filter = "XML Files (*.xml)|*.xml";
+                dialog.DefaultExt = "xml";
+                dialog.AddExtension = true;
+                dialog.OverwritePrompt = true;
+                dialog.CheckPathExists = true;
+
+                if (dialog.ShowDialog() != DialogResult.OK)
+                {
+                    return string.Empty;
+                }
+
+                return Path.GetFullPath(dialog.FileName);
+            }
+        }
+
         public static string PromptSelectDirectory(string prompt, string initialPath = "")
         {
             using (FolderBrowserDialog dialog = new FolderBrowserDialog())
@@ -279,13 +304,18 @@ namespace PlaylistGeneratorGui
         private void LoadPlaylistXml(string xmlPath)
         {
             mPlaylistXmlPath = xmlPath;
-            mAllPlaylists = XmlReader.Parse(xmlPath, "**YOURROOT**", "**YOURSAVEPATH**");
+            mAllPlaylists = PlaylistXmlReader.Parse(xmlPath, "**YOURSAVEPATH**");
 
             autoPlaylists_DataGridView.DataSource = null;
             manualPlaylists_DataGridView.DataSource = null;
 
             autoPlaylists_DataGridView.DataSource = mAllPlaylists.Autoplaylists;
             manualPlaylists_DataGridView.DataSource = mAllPlaylists.Manualplaylists;
+        }
+
+        private void SavePlaylistXml(string xmlPath)
+        {
+            PlaylistXmlWriter.Write(xmlPath, mLocalMusicRootPath, mAllPlaylists);
         }
 
         private Autoplaylist GetSelectedAutoplaylist()

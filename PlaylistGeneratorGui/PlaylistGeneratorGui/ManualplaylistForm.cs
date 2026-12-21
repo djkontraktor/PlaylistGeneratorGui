@@ -213,14 +213,8 @@ namespace PlaylistGeneratorGui
 
             foreach (string path in mPlaylist.Tracklist)
             {
-                string realPath = path.Replace("**YOURROOT**", mLocalMusicRoot);
-
-                if (!File.Exists(realPath))
-                {
-                    throw new FileNotFoundException("Track not found on disk: " + realPath);
-                }
-
-                Track? track = LibraryCacher.FindTrack(realPath);
+                string fullPath = Path.Combine(mLocalMusicRoot, path);
+                Track? track = LibraryCacher.FindTrack(fullPath);
 
                 if (track != null)
                 {
