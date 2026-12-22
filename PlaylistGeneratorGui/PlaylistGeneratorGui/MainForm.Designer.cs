@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-            playlists_SplitContainer = new SplitContainer();
             mainControls_SplitContainer = new SplitContainer();
             autoPlaylists_ToolStripContainer = new ToolStripContainer();
             autoPlaylists_DataGridView = new DataGridView();
@@ -45,10 +44,6 @@
             addManualPlaylist_Button = new ToolStripButton();
             removeManualPlaylist_Button = new ToolStripButton();
             editManualPlaylist_Button = new ToolStripButton();
-            buttons_FlowLayoutPanel = new FlowLayoutPanel();
-            Generate_Button = new Button();
-            exportXml_Button = new Button();
-            importXml_Button = new Button();
             outer_SplitContainer = new SplitContainer();
             programSettings_TableLayoutPanel = new TableLayoutPanel();
             unixFormat_CheckBox = new CheckBox();
@@ -65,10 +60,15 @@
             server_FlowLayoutPanel = new FlowLayoutPanel();
             serverUri_Label = new Label();
             serverUri_TextBox = new TextBox();
-            ((System.ComponentModel.ISupportInitialize)playlists_SplitContainer).BeginInit();
-            playlists_SplitContainer.Panel1.SuspendLayout();
-            playlists_SplitContainer.Panel2.SuspendLayout();
-            playlists_SplitContainer.SuspendLayout();
+            master_ToolStripContainer = new ToolStripContainer();
+            toolStrip1 = new ToolStrip();
+            file_DropDown = new ToolStripDropDownButton();
+            importPlaylists_MenuItem = new ToolStripMenuItem();
+            exportPlaylists_MenuItem = new ToolStripMenuItem();
+            generatePlaylists_MenuItem = new ToolStripMenuItem();
+            edit_DropDown = new ToolStripDropDownButton();
+            undo_MenuItem = new ToolStripMenuItem();
+            redo_MenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)mainControls_SplitContainer).BeginInit();
             mainControls_SplitContainer.Panel1.SuspendLayout();
             mainControls_SplitContainer.Panel2.SuspendLayout();
@@ -83,7 +83,6 @@
             manualPlaylists_ToolStripContainer.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)manualPlaylists_DataGridView).BeginInit();
             manualPlaylists_ToolStrip.SuspendLayout();
-            buttons_FlowLayoutPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)outer_SplitContainer).BeginInit();
             outer_SplitContainer.Panel1.SuspendLayout();
             outer_SplitContainer.Panel2.SuspendLayout();
@@ -92,27 +91,11 @@
             playlistOutput_Panel.SuspendLayout();
             musicRoot_Panel.SuspendLayout();
             server_FlowLayoutPanel.SuspendLayout();
+            master_ToolStripContainer.ContentPanel.SuspendLayout();
+            master_ToolStripContainer.TopToolStripPanel.SuspendLayout();
+            master_ToolStripContainer.SuspendLayout();
+            toolStrip1.SuspendLayout();
             SuspendLayout();
-            // 
-            // playlists_SplitContainer
-            // 
-            playlists_SplitContainer.Dock = DockStyle.Fill;
-            playlists_SplitContainer.FixedPanel = FixedPanel.Panel2;
-            playlists_SplitContainer.IsSplitterFixed = true;
-            playlists_SplitContainer.Location = new Point(0, 0);
-            playlists_SplitContainer.Name = "playlists_SplitContainer";
-            playlists_SplitContainer.Orientation = Orientation.Horizontal;
-            // 
-            // playlists_SplitContainer.Panel1
-            // 
-            playlists_SplitContainer.Panel1.Controls.Add(mainControls_SplitContainer);
-            // 
-            // playlists_SplitContainer.Panel2
-            // 
-            playlists_SplitContainer.Panel2.Controls.Add(buttons_FlowLayoutPanel);
-            playlists_SplitContainer.Size = new Size(823, 656);
-            playlists_SplitContainer.SplitterDistance = 619;
-            playlists_SplitContainer.TabIndex = 0;
             // 
             // mainControls_SplitContainer
             // 
@@ -128,8 +111,8 @@
             // mainControls_SplitContainer.Panel2
             // 
             mainControls_SplitContainer.Panel2.Controls.Add(manualPlaylists_ToolStripContainer);
-            mainControls_SplitContainer.Size = new Size(823, 619);
-            mainControls_SplitContainer.SplitterDistance = 291;
+            mainControls_SplitContainer.Size = new Size(818, 631);
+            mainControls_SplitContainer.SplitterDistance = 296;
             mainControls_SplitContainer.TabIndex = 0;
             // 
             // autoPlaylists_ToolStripContainer
@@ -138,11 +121,11 @@
             // autoPlaylists_ToolStripContainer.ContentPanel
             // 
             autoPlaylists_ToolStripContainer.ContentPanel.Controls.Add(autoPlaylists_DataGridView);
-            autoPlaylists_ToolStripContainer.ContentPanel.Size = new Size(823, 266);
+            autoPlaylists_ToolStripContainer.ContentPanel.Size = new Size(818, 271);
             autoPlaylists_ToolStripContainer.Dock = DockStyle.Fill;
             autoPlaylists_ToolStripContainer.Location = new Point(0, 0);
             autoPlaylists_ToolStripContainer.Name = "autoPlaylists_ToolStripContainer";
-            autoPlaylists_ToolStripContainer.Size = new Size(823, 291);
+            autoPlaylists_ToolStripContainer.Size = new Size(818, 296);
             autoPlaylists_ToolStripContainer.TabIndex = 3;
             autoPlaylists_ToolStripContainer.Text = "toolStripContainer1";
             // 
@@ -159,7 +142,7 @@
             autoPlaylists_DataGridView.MultiSelect = false;
             autoPlaylists_DataGridView.Name = "autoPlaylists_DataGridView";
             autoPlaylists_DataGridView.ReadOnly = true;
-            autoPlaylists_DataGridView.Size = new Size(823, 266);
+            autoPlaylists_DataGridView.Size = new Size(818, 271);
             autoPlaylists_DataGridView.TabIndex = 1;
             autoPlaylists_DataGridView.SortCompare += AutoPlaylistsSortCompare;
             // 
@@ -216,11 +199,11 @@
             // manualPlaylists_ToolStripContainer.ContentPanel
             // 
             manualPlaylists_ToolStripContainer.ContentPanel.Controls.Add(manualPlaylists_DataGridView);
-            manualPlaylists_ToolStripContainer.ContentPanel.Size = new Size(823, 299);
+            manualPlaylists_ToolStripContainer.ContentPanel.Size = new Size(818, 306);
             manualPlaylists_ToolStripContainer.Dock = DockStyle.Fill;
             manualPlaylists_ToolStripContainer.Location = new Point(0, 0);
             manualPlaylists_ToolStripContainer.Name = "manualPlaylists_ToolStripContainer";
-            manualPlaylists_ToolStripContainer.Size = new Size(823, 324);
+            manualPlaylists_ToolStripContainer.Size = new Size(818, 331);
             manualPlaylists_ToolStripContainer.TabIndex = 3;
             manualPlaylists_ToolStripContainer.Text = "toolStripContainer2";
             // 
@@ -237,7 +220,7 @@
             manualPlaylists_DataGridView.MultiSelect = false;
             manualPlaylists_DataGridView.Name = "manualPlaylists_DataGridView";
             manualPlaylists_DataGridView.ReadOnly = true;
-            manualPlaylists_DataGridView.Size = new Size(823, 299);
+            manualPlaylists_DataGridView.Size = new Size(818, 306);
             manualPlaylists_DataGridView.TabIndex = 1;
             manualPlaylists_DataGridView.SortCompare += ManualPlaylistsSortCompare;
             // 
@@ -288,48 +271,6 @@
             editManualPlaylist_Button.Text = "Edit";
             editManualPlaylist_Button.Click += EditManualplaylist_Click;
             // 
-            // buttons_FlowLayoutPanel
-            // 
-            buttons_FlowLayoutPanel.Controls.Add(Generate_Button);
-            buttons_FlowLayoutPanel.Controls.Add(exportXml_Button);
-            buttons_FlowLayoutPanel.Controls.Add(importXml_Button);
-            buttons_FlowLayoutPanel.Dock = DockStyle.Fill;
-            buttons_FlowLayoutPanel.FlowDirection = FlowDirection.RightToLeft;
-            buttons_FlowLayoutPanel.Location = new Point(0, 0);
-            buttons_FlowLayoutPanel.Name = "buttons_FlowLayoutPanel";
-            buttons_FlowLayoutPanel.Size = new Size(823, 33);
-            buttons_FlowLayoutPanel.TabIndex = 0;
-            // 
-            // Generate_Button
-            // 
-            Generate_Button.Location = new Point(649, 3);
-            Generate_Button.Name = "Generate_Button";
-            Generate_Button.Size = new Size(171, 23);
-            Generate_Button.TabIndex = 0;
-            Generate_Button.Text = "Generate .m3u8 Playlists";
-            Generate_Button.UseVisualStyleBackColor = true;
-            Generate_Button.Click += GeneratePlaylists_Click;
-            // 
-            // exportXml_Button
-            // 
-            exportXml_Button.Location = new Point(514, 3);
-            exportXml_Button.Name = "exportXml_Button";
-            exportXml_Button.Size = new Size(129, 23);
-            exportXml_Button.TabIndex = 2;
-            exportXml_Button.Text = "Export Playlists .xml";
-            exportXml_Button.UseVisualStyleBackColor = true;
-            exportXml_Button.Click += ExportXml_Click;
-            // 
-            // importXml_Button
-            // 
-            importXml_Button.Location = new Point(375, 3);
-            importXml_Button.Name = "importXml_Button";
-            importXml_Button.Size = new Size(133, 23);
-            importXml_Button.TabIndex = 1;
-            importXml_Button.Text = "Import Playlists .xml";
-            importXml_Button.UseVisualStyleBackColor = true;
-            importXml_Button.Click += ImportXml_Click;
-            // 
             // outer_SplitContainer
             // 
             outer_SplitContainer.Dock = DockStyle.Fill;
@@ -340,13 +281,13 @@
             // 
             // outer_SplitContainer.Panel1
             // 
-            outer_SplitContainer.Panel1.Controls.Add(playlists_SplitContainer);
+            outer_SplitContainer.Panel1.Controls.Add(mainControls_SplitContainer);
             // 
             // outer_SplitContainer.Panel2
             // 
             outer_SplitContainer.Panel2.Controls.Add(programSettings_TableLayoutPanel);
-            outer_SplitContainer.Size = new Size(1183, 656);
-            outer_SplitContainer.SplitterDistance = 823;
+            outer_SplitContainer.Size = new Size(1183, 631);
+            outer_SplitContainer.SplitterDistance = 818;
             outer_SplitContainer.TabIndex = 1;
             // 
             // programSettings_TableLayoutPanel
@@ -366,7 +307,7 @@
             programSettings_TableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 25.0000038F));
             programSettings_TableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 25.0000038F));
             programSettings_TableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 24.9999962F));
-            programSettings_TableLayoutPanel.Size = new Size(356, 656);
+            programSettings_TableLayoutPanel.Size = new Size(361, 631);
             programSettings_TableLayoutPanel.TabIndex = 0;
             // 
             // unixFormat_CheckBox
@@ -375,9 +316,9 @@
             unixFormat_CheckBox.Checked = true;
             unixFormat_CheckBox.CheckState = CheckState.Checked;
             unixFormat_CheckBox.Dock = DockStyle.Fill;
-            unixFormat_CheckBox.Location = new Point(3, 494);
+            unixFormat_CheckBox.Location = new Point(3, 474);
             unixFormat_CheckBox.Name = "unixFormat_CheckBox";
-            unixFormat_CheckBox.Size = new Size(350, 159);
+            unixFormat_CheckBox.Size = new Size(355, 154);
             unixFormat_CheckBox.TabIndex = 4;
             unixFormat_CheckBox.Text = "Use Unix Path Separators?";
             unixFormat_CheckBox.TextAlign = ContentAlignment.MiddleCenter;
@@ -393,7 +334,7 @@
             playlistOutput_Panel.FlowDirection = FlowDirection.TopDown;
             playlistOutput_Panel.Location = new Point(3, 3);
             playlistOutput_Panel.Name = "playlistOutput_Panel";
-            playlistOutput_Panel.Size = new Size(350, 157);
+            playlistOutput_Panel.Size = new Size(355, 151);
             playlistOutput_Panel.TabIndex = 8;
             // 
             // playlistOutputPath_Label
@@ -434,9 +375,9 @@
             musicRoot_Panel.Controls.Add(lastScan_Label);
             musicRoot_Panel.Dock = DockStyle.Fill;
             musicRoot_Panel.FlowDirection = FlowDirection.TopDown;
-            musicRoot_Panel.Location = new Point(3, 166);
+            musicRoot_Panel.Location = new Point(3, 160);
             musicRoot_Panel.Name = "musicRoot_Panel";
-            musicRoot_Panel.Size = new Size(350, 158);
+            musicRoot_Panel.Size = new Size(355, 151);
             musicRoot_Panel.TabIndex = 9;
             // 
             // localMusicRootPath_Label
@@ -493,9 +434,9 @@
             server_FlowLayoutPanel.Controls.Add(serverUri_TextBox);
             server_FlowLayoutPanel.Dock = DockStyle.Fill;
             server_FlowLayoutPanel.FlowDirection = FlowDirection.TopDown;
-            server_FlowLayoutPanel.Location = new Point(3, 330);
+            server_FlowLayoutPanel.Location = new Point(3, 317);
             server_FlowLayoutPanel.Name = "server_FlowLayoutPanel";
-            server_FlowLayoutPanel.Size = new Size(350, 158);
+            server_FlowLayoutPanel.Size = new Size(355, 151);
             server_FlowLayoutPanel.TabIndex = 0;
             // 
             // serverUri_Label
@@ -517,18 +458,99 @@
             serverUri_TextBox.TabIndex = 7;
             serverUri_TextBox.TextChanged += ServerTextChanged;
             // 
+            // master_ToolStripContainer
+            // 
+            // 
+            // master_ToolStripContainer.ContentPanel
+            // 
+            master_ToolStripContainer.ContentPanel.Controls.Add(outer_SplitContainer);
+            master_ToolStripContainer.ContentPanel.Size = new Size(1183, 631);
+            master_ToolStripContainer.Dock = DockStyle.Fill;
+            master_ToolStripContainer.Location = new Point(0, 0);
+            master_ToolStripContainer.Name = "master_ToolStripContainer";
+            master_ToolStripContainer.Size = new Size(1183, 656);
+            master_ToolStripContainer.TabIndex = 2;
+            master_ToolStripContainer.Text = "toolStripContainer1";
+            // 
+            // master_ToolStripContainer.TopToolStripPanel
+            // 
+            master_ToolStripContainer.TopToolStripPanel.Controls.Add(toolStrip1);
+            // 
+            // toolStrip1
+            // 
+            toolStrip1.Dock = DockStyle.None;
+            toolStrip1.Items.AddRange(new ToolStripItem[] { file_DropDown, edit_DropDown });
+            toolStrip1.Location = new Point(3, 0);
+            toolStrip1.Name = "toolStrip1";
+            toolStrip1.Size = new Size(90, 25);
+            toolStrip1.TabIndex = 0;
+            // 
+            // file_DropDown
+            // 
+            file_DropDown.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            file_DropDown.DropDownItems.AddRange(new ToolStripItem[] { importPlaylists_MenuItem, exportPlaylists_MenuItem, generatePlaylists_MenuItem });
+            file_DropDown.Image = (Image)resources.GetObject("file_DropDown.Image");
+            file_DropDown.ImageTransparentColor = Color.Magenta;
+            file_DropDown.Name = "file_DropDown";
+            file_DropDown.Size = new Size(38, 22);
+            file_DropDown.Text = "File";
+            // 
+            // importPlaylists_MenuItem
+            // 
+            importPlaylists_MenuItem.Name = "importPlaylists_MenuItem";
+            importPlaylists_MenuItem.ShortcutKeys = Keys.Control | Keys.O;
+            importPlaylists_MenuItem.Size = new Size(244, 22);
+            importPlaylists_MenuItem.Text = "Import Playlists .xml";
+            importPlaylists_MenuItem.Click += importPlaylists_MenuItem_Click;
+            // 
+            // exportPlaylists_MenuItem
+            // 
+            exportPlaylists_MenuItem.Name = "exportPlaylists_MenuItem";
+            exportPlaylists_MenuItem.ShortcutKeys = Keys.Control | Keys.S;
+            exportPlaylists_MenuItem.Size = new Size(244, 22);
+            exportPlaylists_MenuItem.Text = "Export Playlists .xml";
+            exportPlaylists_MenuItem.Click += exportPlaylists_MenuItem_Click;
+            // 
+            // generatePlaylists_MenuItem
+            // 
+            generatePlaylists_MenuItem.Name = "generatePlaylists_MenuItem";
+            generatePlaylists_MenuItem.ShortcutKeys = Keys.Control | Keys.G;
+            generatePlaylists_MenuItem.Size = new Size(244, 22);
+            generatePlaylists_MenuItem.Text = "Generate .m3u8 Playlists";
+            generatePlaylists_MenuItem.Click += generatePlaylists_MenuItem_Click;
+            // 
+            // edit_DropDown
+            // 
+            edit_DropDown.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            edit_DropDown.DropDownItems.AddRange(new ToolStripItem[] { undo_MenuItem, redo_MenuItem });
+            edit_DropDown.Image = (Image)resources.GetObject("edit_DropDown.Image");
+            edit_DropDown.ImageTransparentColor = Color.Magenta;
+            edit_DropDown.Name = "edit_DropDown";
+            edit_DropDown.Size = new Size(40, 22);
+            edit_DropDown.Text = "Edit";
+            // 
+            // undo_MenuItem
+            // 
+            undo_MenuItem.Name = "undo_MenuItem";
+            undo_MenuItem.ShortcutKeys = Keys.Control | Keys.Z;
+            undo_MenuItem.Size = new Size(144, 22);
+            undo_MenuItem.Text = "Undo";
+            // 
+            // redo_MenuItem
+            // 
+            redo_MenuItem.Name = "redo_MenuItem";
+            redo_MenuItem.ShortcutKeys = Keys.Control | Keys.Y;
+            redo_MenuItem.Size = new Size(144, 22);
+            redo_MenuItem.Text = "Redo";
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1183, 656);
-            Controls.Add(outer_SplitContainer);
+            Controls.Add(master_ToolStripContainer);
             Name = "MainForm";
             Text = "m3u8 Tool v0.1";
-            playlists_SplitContainer.Panel1.ResumeLayout(false);
-            playlists_SplitContainer.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)playlists_SplitContainer).EndInit();
-            playlists_SplitContainer.ResumeLayout(false);
             mainControls_SplitContainer.Panel1.ResumeLayout(false);
             mainControls_SplitContainer.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)mainControls_SplitContainer).EndInit();
@@ -549,7 +571,6 @@
             ((System.ComponentModel.ISupportInitialize)manualPlaylists_DataGridView).EndInit();
             manualPlaylists_ToolStrip.ResumeLayout(false);
             manualPlaylists_ToolStrip.PerformLayout();
-            buttons_FlowLayoutPanel.ResumeLayout(false);
             outer_SplitContainer.Panel1.ResumeLayout(false);
             outer_SplitContainer.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)outer_SplitContainer).EndInit();
@@ -562,15 +583,17 @@
             musicRoot_Panel.PerformLayout();
             server_FlowLayoutPanel.ResumeLayout(false);
             server_FlowLayoutPanel.PerformLayout();
+            master_ToolStripContainer.ContentPanel.ResumeLayout(false);
+            master_ToolStripContainer.TopToolStripPanel.ResumeLayout(false);
+            master_ToolStripContainer.TopToolStripPanel.PerformLayout();
+            master_ToolStripContainer.ResumeLayout(false);
+            master_ToolStripContainer.PerformLayout();
+            toolStrip1.ResumeLayout(false);
+            toolStrip1.PerformLayout();
             ResumeLayout(false);
         }
 
         #endregion
-        private FlowLayoutPanel buttons_FlowLayoutPanel;
-        private Button Generate_Button;
-        private Button importXml_Button;
-        private Button exportXml_Button;
-        private SplitContainer playlists_SplitContainer;
         private ToolStrip manualPlaylists_ToolStrip;
         private ToolStrip autoPlaylists_ToolStrip;
         private ToolStripButton addAutoPlaylist_Button;
@@ -602,5 +625,14 @@
         private Label lastScan_Label;
         private ToolStripContainer autoPlaylists_ToolStripContainer;
         private ToolStripContainer manualPlaylists_ToolStripContainer;
+        private ToolStripContainer master_ToolStripContainer;
+        private ToolStrip toolStrip1;
+        private ToolStripDropDownButton edit_DropDown;
+        private ToolStripMenuItem undo_MenuItem;
+        private ToolStripMenuItem redo_MenuItem;
+        private ToolStripDropDownButton file_DropDown;
+        private ToolStripMenuItem exportPlaylists_MenuItem;
+        private ToolStripMenuItem importPlaylists_MenuItem;
+        private ToolStripMenuItem generatePlaylists_MenuItem;
     }
 }

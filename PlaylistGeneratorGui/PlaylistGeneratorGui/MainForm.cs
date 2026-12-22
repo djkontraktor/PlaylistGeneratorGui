@@ -203,7 +203,7 @@ namespace PlaylistGeneratorGui
 
         #region XML File
 
-        private void ImportXml_Click(object sender, EventArgs e)
+        private void importPlaylists_MenuItem_Click(object sender, EventArgs e)
         {
             string xmlPath = PromptXmlFileSelect();
 
@@ -213,7 +213,7 @@ namespace PlaylistGeneratorGui
             }
         }
 
-        private void ExportXml_Click(object sender, EventArgs e)
+        private void exportPlaylists_MenuItem_Click(object sender, EventArgs e)
         {
             string xmlPath = SelectXmlSavePath();
 
@@ -227,7 +227,7 @@ namespace PlaylistGeneratorGui
 
         #region Generate
 
-        private async void GeneratePlaylists_Click(object sender, EventArgs e)
+        private async void generatePlaylists_MenuItem_Click(object sender, EventArgs e)
         {
             SetControlsBusyState(true);
 
@@ -474,8 +474,8 @@ namespace PlaylistGeneratorGui
         {
             selectPlaylistOutputPath_Button.Enabled = !busy;
             selectMusicRootPath_Button.Enabled = !busy;
-            importXml_Button.Enabled = !busy;
-            exportXml_Button.Enabled = !busy;
+            importPlaylists_MenuItem.Enabled = !busy;
+            exportPlaylists_MenuItem.Enabled = !busy;
             serverUri_TextBox.Enabled = !busy;
             unixFormat_CheckBox.Enabled = !busy;
             addAutoPlaylist_Button.Enabled = !busy;
