@@ -180,46 +180,55 @@ namespace PlaylistGeneratorGui
 
         private void AddAutoplaylist_Click(object sender, EventArgs e)
         {
-            mAllPlaylists.Autoplaylists.Add(new Autoplaylist("New Autoplaylist", "", ""));
-            mUndoHistory.SaveState(mAllPlaylists);
-            UpdateUndoRedoEnableState();
-            UpdateAutoplaylistGridView();
-            mDataStale = true;
+            AddAutoplaylist();
         }
 
         private void RemoveAutoplaylist_Click(object sender, EventArgs e)
         {
             Autoplaylist selected = GetSelectedAutoplaylist();
-
-            if (selected != null)
-            {
-                mAllPlaylists.Autoplaylists.Remove(selected);
-                mUndoHistory.SaveState(mAllPlaylists);
-                UpdateUndoRedoEnableState();
-                UpdateAutoplaylistGridView();
-                mDataStale = true;
-            }
+            RemoveAutoplaylist(selected);
         }
 
         private void EditAutoplaylist_Click(object sender, EventArgs e)
         {
             Autoplaylist selected = GetSelectedAutoplaylist();
+            EditAutoplaylist(selected);
+        }
 
-            if (selected != null)
+        private void AutoPlaylist_DoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
             {
-                using (AutoplaylistForm editor = new AutoplaylistForm(selected))
-                {
-                    if (editor.ShowDialog().Equals(DialogResult.OK))
-                    {
-                        mAllPlaylists.Autoplaylists.Remove(selected);
-                        mAllPlaylists.Autoplaylists.Add(editor.Playlist);
-                        mUndoHistory.SaveState(mAllPlaylists);
-                        UpdateUndoRedoEnableState();
-                        UpdateAutoplaylistGridView();
-                        mDataStale = true;
-                    }
-                }
+                return;
             }
+
+            Autoplaylist autoplaylist = autoPlaylists_DataGridView.CurrentRow?.Tag as Autoplaylist;
+
+            if (autoplaylist != null)
+            {
+                EditAutoplaylist(autoplaylist);
+            }
+        }
+
+        private void AutoPlaylistMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right || e.RowIndex < 0)
+            {
+                return;
+            }
+
+            autoPlaylists_DataGridView.ClearSelection();
+            autoPlaylists_DataGridView.Rows[e.RowIndex].Selected = true;
+            autoPlaylists_DataGridView.CurrentCell = autoPlaylists_DataGridView.Rows[e.RowIndex].Cells[e.ColumnIndex >= 0 ? e.ColumnIndex : 0];
+
+            Autoplaylist autoplaylist = autoPlaylists_DataGridView.Rows[e.RowIndex].Tag as Autoplaylist;
+
+            if (autoplaylist == null)
+            {
+                return;
+            }
+
+            ShowTracklistDialog(autoplaylist);
         }
 
         #endregion
@@ -228,46 +237,55 @@ namespace PlaylistGeneratorGui
 
         private void AddManualplaylist_Click(object sender, EventArgs e)
         {
-            mAllPlaylists.Manualplaylists.Add(new Manualplaylist("New Manual Playlist", new List<string>(), ""));
-            mUndoHistory.SaveState(mAllPlaylists);
-            UpdateUndoRedoEnableState();
-            UpdateManualplaylistGridView();
-            mDataStale = true;
+            AddManualplaylist();
         }
 
         private void RemoveManualplaylist_Click(object sender, EventArgs e)
         {
             Manualplaylist selected = GetSelectedManualplaylist();
-
-            if (selected != null)
-            {
-                mAllPlaylists.Manualplaylists.Remove(selected);
-                mUndoHistory.SaveState(mAllPlaylists);
-                UpdateUndoRedoEnableState();
-                UpdateManualplaylistGridView();
-                mDataStale = true;
-            }
+            RemoveManualplaylist(selected);
         }
 
         private void EditManualplaylist_Click(object sender, EventArgs e)
         {
             Manualplaylist selected = GetSelectedManualplaylist();
+            EditManualplaylist(selected);
+        }
 
-            if (selected != null)
+        private void ManualPlaylist_DoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
             {
-                using (ManualplaylistForm editor = new ManualplaylistForm(selected, mLocalMusicRootPath))
-                {
-                    if (editor.ShowDialog().Equals(DialogResult.OK))
-                    {
-                        mAllPlaylists.Manualplaylists.Remove(selected);
-                        mAllPlaylists.Manualplaylists.Add(editor.Playlist);
-                        mUndoHistory.SaveState(mAllPlaylists);
-                        UpdateUndoRedoEnableState();
-                        UpdateManualplaylistGridView();
-                        mDataStale = true;
-                    }
-                }
+                return;
             }
+
+            Manualplaylist manualplaylist = manualPlaylists_DataGridView.CurrentRow?.Tag as Manualplaylist;
+
+            if (manualplaylist != null)
+            {
+                EditManualplaylist(manualplaylist);
+            }
+        }
+
+        private void ManualPlaylistMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right || e.RowIndex < 0)
+            {
+                return;
+            }
+
+            manualPlaylists_DataGridView.ClearSelection();
+            manualPlaylists_DataGridView.Rows[e.RowIndex].Selected = true;
+            manualPlaylists_DataGridView.CurrentCell = manualPlaylists_DataGridView.Rows[e.RowIndex].Cells[e.ColumnIndex >= 0 ? e.ColumnIndex : 0];
+
+            Manualplaylist manualplaylist = manualPlaylists_DataGridView.Rows[e.RowIndex].Tag as Manualplaylist;
+
+            if (manualplaylist == null)
+            {
+                return;
+            }
+
+            ShowTracklistDialog(manualplaylist);
         }
 
         #endregion
@@ -475,15 +493,226 @@ namespace PlaylistGeneratorGui
             }
         }
 
+        private void ShowTracklistDialog(Autoplaylist autoplaylist)
+        {
+            List<Track> trackList = new List<Track>();
+
+            try
+            {
+                Node expression = new QueryParser(autoplaylist.FilterExpression).Parse();
+
+                trackList = LibraryCacher.CachedLibrary
+                            .Where(t => expression.Evaluate(t)).ToList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Filter Expression Tag Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            ShowTracklistBase(trackList, autoplaylist.Name);
+        }
+
+        private void ShowTracklistDialog(Manualplaylist manualplaylist)
+        {
+            List<Track> trackList = new List<Track>();
+
+            try
+            {
+                foreach (string path in manualplaylist.Tracklist)
+                {
+                    string fullPath = Path.Combine(mLocalMusicRootPath, path);
+                    Track? track = LibraryCacher.FindTrack(fullPath);
+
+                    if (track != null)
+                    {
+                        trackList.Add(track);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Filter Expression Tag Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            ShowTracklistBase(trackList, manualplaylist.Name);
+        }
+
+        private void ShowTracklistBase(List<Track> trackList, string playlistName)
+        {
+            List<string> rawTrackList = new List<string>();
+
+            foreach (Track track in trackList)
+            {
+                if (track != null)
+                {
+                    rawTrackList.Add($"{track.Title} - {track.Artist} ({track.Album})");
+                }
+            }
+
+            if (rawTrackList.Count > 0)
+            {
+                using (Form dialog = new Form())
+                {
+                    dialog.Text = $"{playlistName} Tracklist";
+                    dialog.Size = new Size(500, 400);
+                    dialog.StartPosition = FormStartPosition.CenterParent;
+                    dialog.FormBorderStyle = FormBorderStyle.Sizable;
+                    dialog.MinimizeBox = false;
+                    dialog.MaximizeBox = false;
+
+                    TextBox textBox = new TextBox
+                    {
+                        Multiline = true,
+                        ReadOnly = true,
+                        ScrollBars = ScrollBars.Vertical,
+                        Dock = DockStyle.Fill,
+                        WordWrap = true,
+                        Text = string.Join(Environment.NewLine, rawTrackList.Select(item => "\u2022 " + item))
+                    };
+
+                    Button okButton = new Button
+                    {
+                        Text = "OK",
+                        DialogResult = DialogResult.OK,
+                        Dock = DockStyle.Bottom,
+                        Height = 35
+                    };
+
+                    dialog.Controls.Add(textBox);
+                    dialog.Controls.Add(okButton);
+
+                    dialog.AcceptButton = okButton;
+                    dialog.CancelButton = okButton;
+
+                    dialog.ShowDialog(this);
+                }
+            }
+        }
+
         #endregion
 
         #region Private Members
+
+        #region Modify Autoplaylists
+
+        private void AddAutoplaylist()
+        {
+            Autoplaylist autoplaylist = new Autoplaylist("New Autoplaylist", "", "");
+
+            using (AutoplaylistForm editor = new AutoplaylistForm(autoplaylist))
+            {
+                if (editor.ShowDialog().Equals(DialogResult.OK))
+                {
+                    mAllPlaylists.Autoplaylists.Add(editor.Playlist);
+                    mUndoHistory.SaveState(mAllPlaylists);
+                    UpdateUndoRedoEnableState();
+                    UpdateAutoplaylistGridView();
+                    mDataStale = true;
+                }
+            }
+        }
+
+        private void RemoveAutoplaylist(Autoplaylist autoplaylist)
+        {
+            if (autoplaylist != null)
+            {
+                mAllPlaylists.Autoplaylists.Remove(autoplaylist);
+                mUndoHistory.SaveState(mAllPlaylists);
+                UpdateUndoRedoEnableState();
+                UpdateAutoplaylistGridView();
+                mDataStale = true;
+            }
+        }
+
+        private void EditAutoplaylist(Autoplaylist autoplaylist)
+        {
+            if (autoplaylist != null)
+            {
+                using (AutoplaylistForm editor = new AutoplaylistForm(autoplaylist))
+                {
+                    if (editor.ShowDialog().Equals(DialogResult.OK))
+                    {
+                        mAllPlaylists.Autoplaylists.Remove(autoplaylist);
+                        mAllPlaylists.Autoplaylists.Add(editor.Playlist);
+                        mUndoHistory.SaveState(mAllPlaylists);
+                        UpdateUndoRedoEnableState();
+                        UpdateAutoplaylistGridView();
+                        mDataStale = true;
+                    }
+                }
+            }
+        }
+
+        private Autoplaylist GetSelectedAutoplaylist()
+        {
+            return autoPlaylists_DataGridView.CurrentRow?.Tag as Autoplaylist;
+        }
+
+        #endregion
+
+        #region Modify Manualplaylists
+
+        private void AddManualplaylist()
+        {
+            Manualplaylist manualplaylist = new Manualplaylist("New Manual Playlist", new List<string>(), "");
+
+            using (ManualplaylistForm editor = new ManualplaylistForm(manualplaylist, mLocalMusicRootPath))
+            {
+                if (editor.ShowDialog().Equals(DialogResult.OK))
+                {
+                    mAllPlaylists.Manualplaylists.Add(editor.Playlist);
+                    mUndoHistory.SaveState(mAllPlaylists);
+                    UpdateUndoRedoEnableState();
+                    UpdateManualplaylistGridView();
+                    mDataStale = true;
+                }
+            }
+        }
+
+        private void RemoveManualplaylist(Manualplaylist manualplaylist)
+        {
+            if (manualplaylist != null)
+            {
+                mAllPlaylists.Manualplaylists.Remove(manualplaylist);
+                mUndoHistory.SaveState(mAllPlaylists);
+                UpdateUndoRedoEnableState();
+                UpdateManualplaylistGridView();
+                mDataStale = true;
+            }
+        }
+
+        private void EditManualplaylist(Manualplaylist manualplaylist)
+        {
+            if (manualplaylist != null)
+            {
+                using (ManualplaylistForm editor = new ManualplaylistForm(manualplaylist, mLocalMusicRootPath))
+                {
+                    if (editor.ShowDialog().Equals(DialogResult.OK))
+                    {
+                        mAllPlaylists.Manualplaylists.Remove(manualplaylist);
+                        mAllPlaylists.Manualplaylists.Add(editor.Playlist);
+                        mUndoHistory.SaveState(mAllPlaylists);
+                        UpdateUndoRedoEnableState();
+                        UpdateManualplaylistGridView();
+                        mDataStale = true;
+                    }
+                }
+            }
+        }
+
+        private Manualplaylist GetSelectedManualplaylist()
+        {
+            return manualPlaylists_DataGridView.CurrentRow?.Tag as Manualplaylist;
+        }
+
+        #endregion
+
+        #region XML Helpers
 
         private void LoadPlaylistXml(string xmlPath)
         {
             mPlaylistXmlPath = xmlPath;
             mAllPlaylists = PlaylistXmlReader.Parse(xmlPath, "**YOURSAVEPATH**");
-
             UpdateGridViews();
         }
 
@@ -492,28 +721,17 @@ namespace PlaylistGeneratorGui
             PlaylistXmlWriter.Write(xmlPath, mLocalMusicRootPath, mAllPlaylists);
         }
 
-        private Autoplaylist GetSelectedAutoplaylist()
-        {
-            return autoPlaylists_DataGridView.CurrentRow?.Tag as Autoplaylist;
-        }
+        #endregion
 
-        private Manualplaylist GetSelectedManualplaylist()
-        {
-            return manualPlaylists_DataGridView.CurrentRow?.Tag as Manualplaylist;
-        }
+        #region GUI Helpers
 
         private void InitGridViews()
         {
-            autoPlaylists_DataGridView.Columns.Add("name", "Name");
-            autoPlaylists_DataGridView.Columns.Add("filter", "Filter Expression");
-            autoPlaylists_DataGridView.Columns.Add("subdirectory", "Subdirectory");
-
-            manualPlaylists_DataGridView.Columns.Add("name", "Name");
-            manualPlaylists_DataGridView.Columns.Add("count", "Track Count");
-            manualPlaylists_DataGridView.Columns.Add("subdirectory", "Subdirectory");
-
             foreach (DataGridView dgv in mAllPlaylistGridViews)
             {
+                dgv.Columns.Add("name", "Name");
+                dgv.Columns.Add("count", "Track Count");
+                dgv.Columns.Add("subdirectory", "Subdirectory");
                 dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
                 dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
                 dgv.MultiSelect = false;
@@ -545,7 +763,22 @@ namespace PlaylistGeneratorGui
 
             foreach (Autoplaylist autoplaylist in mAllPlaylists.Autoplaylists)
             {
-                int index = autoPlaylists_DataGridView.Rows.Add(autoplaylist.Name, autoplaylist.FilterExpression, autoplaylist.RelativePath);
+                string trackCountStr = string.Empty;
+
+                try
+                {
+                    Node expression = new QueryParser(autoplaylist.FilterExpression).Parse();
+
+                    trackCountStr = LibraryCacher.CachedLibrary
+                                .Where(t => expression.Evaluate(t))
+                                .Count().ToString();
+                }
+                catch (Exception ex)
+                {
+                    trackCountStr = "Invalid tag!";
+                }
+
+                int index = autoPlaylists_DataGridView.Rows.Add(autoplaylist.Name, trackCountStr, autoplaylist.RelativePath);
                 autoPlaylists_DataGridView.Rows[index].Tag = autoplaylist;
             }
 
@@ -591,6 +824,8 @@ namespace PlaylistGeneratorGui
             undo_MenuItem.Enabled = mUndoHistory.CanUndo;
             redo_MenuItem.Enabled = mUndoHistory.CanRedo;
         }
+
+        #endregion
 
         #endregion
 

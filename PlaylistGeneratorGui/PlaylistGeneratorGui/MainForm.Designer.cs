@@ -66,10 +66,10 @@
             importPlaylists_MenuItem = new ToolStripMenuItem();
             exportPlaylists_MenuItem = new ToolStripMenuItem();
             generatePlaylists_MenuItem = new ToolStripMenuItem();
+            quitToolStripMenuItem = new ToolStripMenuItem();
             edit_DropDown = new ToolStripDropDownButton();
             undo_MenuItem = new ToolStripMenuItem();
             redo_MenuItem = new ToolStripMenuItem();
-            quitToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)mainControls_SplitContainer).BeginInit();
             mainControls_SplitContainer.Panel1.SuspendLayout();
             mainControls_SplitContainer.Panel2.SuspendLayout();
@@ -145,6 +145,8 @@
             autoPlaylists_DataGridView.ReadOnly = true;
             autoPlaylists_DataGridView.Size = new Size(818, 271);
             autoPlaylists_DataGridView.TabIndex = 1;
+            autoPlaylists_DataGridView.CellDoubleClick += AutoPlaylist_DoubleClick;
+            autoPlaylists_DataGridView.CellMouseDown += AutoPlaylistMouseDown;
             autoPlaylists_DataGridView.SortCompare += AutoPlaylistsSortCompare;
             // 
             // autoPlaylists_ToolStrip
@@ -223,6 +225,8 @@
             manualPlaylists_DataGridView.ReadOnly = true;
             manualPlaylists_DataGridView.Size = new Size(818, 306);
             manualPlaylists_DataGridView.TabIndex = 1;
+            manualPlaylists_DataGridView.CellDoubleClick += ManualPlaylist_DoubleClick;
+            manualPlaylists_DataGridView.CellMouseDown += ManualPlaylistMouseDown;
             manualPlaylists_DataGridView.SortCompare += ManualPlaylistsSortCompare;
             // 
             // manualPlaylists_ToolStrip
@@ -483,7 +487,7 @@
             toolStrip1.Items.AddRange(new ToolStripItem[] { file_DropDown, edit_DropDown });
             toolStrip1.Location = new Point(3, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new Size(121, 25);
+            toolStrip1.Size = new Size(90, 25);
             toolStrip1.TabIndex = 0;
             // 
             // file_DropDown
@@ -520,6 +524,14 @@
             generatePlaylists_MenuItem.Text = "Generate .m3u8 Playlists";
             generatePlaylists_MenuItem.Click += generatePlaylists_MenuItem_Click;
             // 
+            // quitToolStripMenuItem
+            // 
+            quitToolStripMenuItem.Name = "quitToolStripMenuItem";
+            quitToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Q;
+            quitToolStripMenuItem.Size = new Size(244, 22);
+            quitToolStripMenuItem.Text = "Quit";
+            quitToolStripMenuItem.Click += quitToolStripMenuItem_Click;
+            // 
             // edit_DropDown
             // 
             edit_DropDown.DisplayStyle = ToolStripItemDisplayStyle.Text;
@@ -545,14 +557,6 @@
             redo_MenuItem.Size = new Size(144, 22);
             redo_MenuItem.Text = "Redo";
             redo_MenuItem.Click += redo_MenuItem_Click;
-            // 
-            // quitToolStripMenuItem
-            // 
-            quitToolStripMenuItem.Name = "quitToolStripMenuItem";
-            quitToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Q;
-            quitToolStripMenuItem.Size = new Size(244, 22);
-            quitToolStripMenuItem.Text = "Quit";
-            quitToolStripMenuItem.Click += quitToolStripMenuItem_Click;
             // 
             // MainForm
             // 

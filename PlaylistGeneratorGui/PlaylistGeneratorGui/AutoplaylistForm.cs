@@ -79,13 +79,21 @@ namespace PlaylistGeneratorGui
 
         private void EnumerateFilterExpression(string filterExpression)
         {
-            Node expression = new QueryParser(filterExpression).Parse();
+            try
+            {
+                Node expression = new QueryParser(filterExpression).Parse();
 
-            mFilteredTrackCount = LibraryCacher.CachedLibrary
-                        .Where(t => expression.Evaluate(t))
-                        .Count();
+                mFilteredTrackCount = LibraryCacher.CachedLibrary
+                            .Where(t => expression.Evaluate(t))
+                            .Count();
 
-            filterCount_Label.Text = $"Number of Tracks Selected: {mFilteredTrackCount}";
+                filterCount_Label.Text = $"Number of Tracks Selected: {mFilteredTrackCount}";
+            }
+            catch (Exception ex)
+            {
+                mFilteredTrackCount = 0;
+                filterCount_Label.Text = $"Tag error: {ex.Message}";
+            }
         }
 
         private void PlaylistNameChanged(object sender, EventArgs e)
