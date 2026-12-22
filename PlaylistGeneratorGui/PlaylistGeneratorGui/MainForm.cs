@@ -14,6 +14,7 @@ namespace PlaylistGeneratorGui
         private string mServerUri;
         private bool mUnix = true;
         private DateTime mLastScan = DateTime.MinValue;
+        private List<DataGridView> mAllPlaylistGridViews = new List<DataGridView>();
 
         #endregion
 
@@ -22,6 +23,9 @@ namespace PlaylistGeneratorGui
         public MainForm()
         {
             InitializeComponent();
+
+            mAllPlaylistGridViews = new List<DataGridView> { autoPlaylists_DataGridView, manualPlaylists_DataGridView };
+            InitGridViews();
 
             this.FormClosing += MainForm_FormClosing;
 
@@ -46,9 +50,6 @@ namespace PlaylistGeneratorGui
             }
 
             scan_Button.Enabled = Directory.Exists(mLocalMusicRootPath);
-
-            ConfigureGrid(autoPlaylists_DataGridView);
-            ConfigureGrid(manualPlaylists_DataGridView);
         }
 
         private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
@@ -68,12 +69,66 @@ namespace PlaylistGeneratorGui
 
         #region Control Callbacks
 
+        #region Sorting
+
+        private void AutoPlaylistsSortCompare(object sender, DataGridViewSortCompareEventArgs e)
+        {
+            string[] columns = { "subdirectory", "name" };
+
+            foreach (string columnName in columns)
+            {
+                int columnIndex = autoPlaylists_DataGridView.Columns[columnName].Index;
+
+                object value1 = autoPlaylists_DataGridView.Rows[e.RowIndex1].Cells[columnIndex].Value;
+                object value2 = autoPlaylists_DataGridView.Rows[e.RowIndex2].Cells[columnIndex].Value;
+
+                int result = Comparer<object>.Default.Compare(value1, value2);
+
+                if (result != 0)
+                {
+                    e.SortResult = result;
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            e.SortResult = 0;
+            e.Handled = true;
+        }
+
+        private void ManualPlaylistsSortCompare(object sender, DataGridViewSortCompareEventArgs e)
+        {
+            string[] columns = { "subdirectory", "name" };
+
+            foreach (string columnName in columns)
+            {
+                int columnIndex = manualPlaylists_DataGridView.Columns[columnName].Index;
+
+                object value1 = manualPlaylists_DataGridView.Rows[e.RowIndex1].Cells[columnIndex].Value;
+                object value2 = manualPlaylists_DataGridView.Rows[e.RowIndex2].Cells[columnIndex].Value;
+
+                int result = Comparer<object>.Default.Compare(value1, value2);
+
+                if (result != 0)
+                {
+                    e.SortResult = result;
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            e.SortResult = 0;
+            e.Handled = true;
+        }
+
+        #endregion
+
         #region Autoplaylists
 
         private void AddAutoplaylist_Click(object sender, EventArgs e)
         {
             mAllPlaylists.Autoplaylists.Add(new Autoplaylist("New Autoplaylist", "", ""));
-            autoPlaylists_DataGridView.Invalidate();
+            UpdateAutoplaylistGridView();
         }
 
         private void RemoveAutoplaylist_Click(object sender, EventArgs e)
@@ -83,7 +138,7 @@ namespace PlaylistGeneratorGui
             if (selected != null)
             {
                 mAllPlaylists.Autoplaylists.Remove(selected);
-                autoPlaylists_DataGridView.Invalidate();
+                UpdateAutoplaylistGridView();
             }
         }
 
@@ -99,7 +154,7 @@ namespace PlaylistGeneratorGui
                     {
                         mAllPlaylists.Autoplaylists.Remove(selected);
                         mAllPlaylists.Autoplaylists.Add(editor.Playlist);
-                        autoPlaylists_DataGridView.Invalidate();
+                        UpdateAutoplaylistGridView();
                     }
                 }
             }
@@ -112,7 +167,7 @@ namespace PlaylistGeneratorGui
         private void AddManualplaylist_Click(object sender, EventArgs e)
         {
             mAllPlaylists.Manualplaylists.Add(new Manualplaylist("New Manual Playlist", new List<string>(), ""));
-            manualPlaylists_DataGridView.Invalidate();
+            UpdateManualplaylistGridView();
         }
 
         private void RemoveManualplaylist_Click(object sender, EventArgs e)
@@ -122,7 +177,7 @@ namespace PlaylistGeneratorGui
             if (selected != null)
             {
                 mAllPlaylists.Manualplaylists.Remove(selected);
-                manualPlaylists_DataGridView.Invalidate();
+                UpdateManualplaylistGridView();
             }
         }
 
@@ -138,7 +193,7 @@ namespace PlaylistGeneratorGui
                     {
                         mAllPlaylists.Manualplaylists.Remove(selected);
                         mAllPlaylists.Manualplaylists.Add(editor.Playlist);
-                        manualPlaylists_DataGridView.Invalidate();
+                        UpdateManualplaylistGridView();
                     }
                 }
             }
@@ -320,11 +375,7 @@ namespace PlaylistGeneratorGui
             mPlaylistXmlPath = xmlPath;
             mAllPlaylists = PlaylistXmlReader.Parse(xmlPath, "**YOURSAVEPATH**");
 
-            autoPlaylists_DataGridView.DataSource = null;
-            manualPlaylists_DataGridView.DataSource = null;
-
-            autoPlaylists_DataGridView.DataSource = mAllPlaylists.Autoplaylists;
-            manualPlaylists_DataGridView.DataSource = mAllPlaylists.Manualplaylists;
+            UpdateGridViews();
         }
 
         private void SavePlaylistXml(string xmlPath)
@@ -334,27 +385,82 @@ namespace PlaylistGeneratorGui
 
         private Autoplaylist GetSelectedAutoplaylist()
         {
-            return autoPlaylists_DataGridView.CurrentRow?.DataBoundItem as Autoplaylist;
+            return autoPlaylists_DataGridView.CurrentRow?.Tag as Autoplaylist;
         }
 
         private Manualplaylist GetSelectedManualplaylist()
         {
-            return manualPlaylists_DataGridView.CurrentRow?.DataBoundItem as Manualplaylist;
+            return manualPlaylists_DataGridView.CurrentRow?.Tag as Manualplaylist;
         }
 
-        private static void ConfigureGrid(DataGridView grid)
+        private void InitGridViews()
         {
-            grid.AutoGenerateColumns = true;
-            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            grid.MultiSelect = false;
-            grid.ReadOnly = true;
-            grid.AllowUserToAddRows = false;
-            grid.AllowUserToDeleteRows = false;
-            grid.RowHeadersVisible = false;
+            autoPlaylists_DataGridView.Columns.Add("name", "Name");
+            autoPlaylists_DataGridView.Columns.Add("filter", "Filter Expression");
+            autoPlaylists_DataGridView.Columns.Add("subdirectory", "Subdirectory");
+
+            manualPlaylists_DataGridView.Columns.Add("name", "Name");
+            manualPlaylists_DataGridView.Columns.Add("count", "Track Count");
+            manualPlaylists_DataGridView.Columns.Add("subdirectory", "Subdirectory");
+
+            foreach (DataGridView dgv in mAllPlaylistGridViews)
+            {
+                dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
+                dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+                dgv.MultiSelect = false;
+                dgv.ReadOnly = true;
+                dgv.AllowUserToAddRows = false;
+                dgv.AllowUserToDeleteRows = false;
+                dgv.RowHeadersVisible = false;
+                dgv.ColumnHeadersVisible = true;
+                dgv.AllowUserToResizeRows = false;
+                dgv.Columns["name"].SortMode = DataGridViewColumnSortMode.Programmatic;
+                dgv.Columns["subdirectory"].SortMode = DataGridViewColumnSortMode.Programmatic;
+
+                foreach (DataGridViewColumn col in dgv.Columns)
+                {
+                    col.SortMode = DataGridViewColumnSortMode.NotSortable;
+                }
+            }
+        }
+
+        private void UpdateGridViews()
+        {
+            UpdateAutoplaylistGridView();
+            UpdateManualplaylistGridView();
+        }
+
+        private void UpdateAutoplaylistGridView()
+        {
+            autoPlaylists_DataGridView.Rows.Clear();
+
+            foreach (Autoplaylist autoplaylist in mAllPlaylists.Autoplaylists)
+            {
+                int index = autoPlaylists_DataGridView.Rows.Add(autoplaylist.Name, autoplaylist.FilterExpression, autoplaylist.RelativePath);
+                autoPlaylists_DataGridView.Rows[index].Tag = autoplaylist;
+            }
+
+            autoPlaylists_DataGridView.Sort(autoPlaylists_DataGridView.Columns["subdirectory"], System.ComponentModel.ListSortDirection.Ascending);
+
+            autoPlaylists_DataGridView.Invalidate();
+        }
+
+        private void UpdateManualplaylistGridView()
+        {
+            manualPlaylists_DataGridView.Rows.Clear();
+
+            foreach (Manualplaylist manualplaylist in mAllPlaylists.Manualplaylists)
+            {
+                int index = manualPlaylists_DataGridView.Rows.Add(manualplaylist.Name, manualplaylist.Tracklist.Count, manualplaylist.RelativePath);
+                manualPlaylists_DataGridView.Rows[index].Tag = manualplaylist;
+            }
+
+            manualPlaylists_DataGridView.Sort(manualPlaylists_DataGridView.Columns["subdirectory"], System.ComponentModel.ListSortDirection.Ascending);
+
+            manualPlaylists_DataGridView.Invalidate();
         }
 
         #endregion
-        
+
     }
 }
