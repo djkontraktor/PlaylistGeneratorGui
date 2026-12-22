@@ -227,8 +227,10 @@ namespace PlaylistGeneratorGui
 
         #region Generate
 
-        private void GeneratePlaylists_Click(object sender, EventArgs e)
+        private async void GeneratePlaylists_Click(object sender, EventArgs e)
         {
+            SetControlsBusyState(true);
+
             ProgramOptions options = new ProgramOptions();
 
             options.PlaylistXmlPath = mPlaylistXmlPath;
@@ -237,20 +239,28 @@ namespace PlaylistGeneratorGui
             options.ServerUri = serverUri_TextBox.Text.Trim();
             options.UseUnixFormat = unixFormat_CheckBox.Checked;
 
-            PlaylistWriter.WritePlaylistCollection(options, mAllPlaylists, LibraryCacher.CachedLibrary);
+            await Task.Run(() => PlaylistWriter.WritePlaylistCollection(options, mAllPlaylists, LibraryCacher.CachedLibrary));
+
+            SetControlsBusyState(false);
         }
 
         #endregion
 
         #region Program Options
 
-        private void ScanLibrary_Click(object sender, EventArgs e)
+        private async void ScanLibrary_Click(object sender, EventArgs e)
         {
+            SetControlsBusyState(true);
+
             LibraryScanner scanner = new LibraryScanner(mLocalMusicRootPath);
-            scanner.Scan();
-            LibraryCacher.UpdateSavedCache();
+
+            await Task.Run(() => scanner.Scan());
+            await Task.Run(() => LibraryCacher.UpdateSavedCache());
+
             mLastScan = DateTime.Now;
             UpdateScanTime();
+
+            SetControlsBusyState(false);
         }
 
         private void UpdateScanTime()
@@ -458,6 +468,23 @@ namespace PlaylistGeneratorGui
             manualPlaylists_DataGridView.Sort(manualPlaylists_DataGridView.Columns["subdirectory"], System.ComponentModel.ListSortDirection.Ascending);
 
             manualPlaylists_DataGridView.Invalidate();
+        }
+
+        private void SetControlsBusyState(bool busy)
+        {
+            selectPlaylistOutputPath_Button.Enabled = !busy;
+            selectMusicRootPath_Button.Enabled = !busy;
+            importXml_Button.Enabled = !busy;
+            exportXml_Button.Enabled = !busy;
+            serverUri_TextBox.Enabled = !busy;
+            unixFormat_CheckBox.Enabled = !busy;
+            addAutoPlaylist_Button.Enabled = !busy;
+            removeAutoPlaylist_Button.Enabled = !busy;
+            editAutoPlaylist_Button.Enabled = !busy;
+            addManualPlaylist_Button.Enabled = !busy;
+            removeManualPlaylist_Button.Enabled = !busy;
+            editManualPlaylist_Button.Enabled = !busy;
+            scan_Button.Enabled = busy ? false : Directory.Exists(mLocalMusicRootPath);
         }
 
         #endregion
