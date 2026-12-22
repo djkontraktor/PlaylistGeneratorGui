@@ -69,6 +69,7 @@
             edit_DropDown = new ToolStripDropDownButton();
             undo_MenuItem = new ToolStripMenuItem();
             redo_MenuItem = new ToolStripMenuItem();
+            quitToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)mainControls_SplitContainer).BeginInit();
             mainControls_SplitContainer.Panel1.SuspendLayout();
             mainControls_SplitContainer.Panel2.SuspendLayout();
@@ -482,13 +483,13 @@
             toolStrip1.Items.AddRange(new ToolStripItem[] { file_DropDown, edit_DropDown });
             toolStrip1.Location = new Point(3, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new Size(90, 25);
+            toolStrip1.Size = new Size(121, 25);
             toolStrip1.TabIndex = 0;
             // 
             // file_DropDown
             // 
             file_DropDown.DisplayStyle = ToolStripItemDisplayStyle.Text;
-            file_DropDown.DropDownItems.AddRange(new ToolStripItem[] { importPlaylists_MenuItem, exportPlaylists_MenuItem, generatePlaylists_MenuItem });
+            file_DropDown.DropDownItems.AddRange(new ToolStripItem[] { importPlaylists_MenuItem, exportPlaylists_MenuItem, generatePlaylists_MenuItem, quitToolStripMenuItem });
             file_DropDown.Image = (Image)resources.GetObject("file_DropDown.Image");
             file_DropDown.ImageTransparentColor = Color.Magenta;
             file_DropDown.Name = "file_DropDown";
@@ -535,6 +536,7 @@
             undo_MenuItem.ShortcutKeys = Keys.Control | Keys.Z;
             undo_MenuItem.Size = new Size(144, 22);
             undo_MenuItem.Text = "Undo";
+            undo_MenuItem.Click += undo_MenuItem_Click;
             // 
             // redo_MenuItem
             // 
@@ -542,6 +544,15 @@
             redo_MenuItem.ShortcutKeys = Keys.Control | Keys.Y;
             redo_MenuItem.Size = new Size(144, 22);
             redo_MenuItem.Text = "Redo";
+            redo_MenuItem.Click += redo_MenuItem_Click;
+            // 
+            // quitToolStripMenuItem
+            // 
+            quitToolStripMenuItem.Name = "quitToolStripMenuItem";
+            quitToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Q;
+            quitToolStripMenuItem.Size = new Size(244, 22);
+            quitToolStripMenuItem.Text = "Quit";
+            quitToolStripMenuItem.Click += quitToolStripMenuItem_Click;
             // 
             // MainForm
             // 
@@ -634,5 +645,6 @@
         private ToolStripMenuItem exportPlaylists_MenuItem;
         private ToolStripMenuItem importPlaylists_MenuItem;
         private ToolStripMenuItem generatePlaylists_MenuItem;
+        private ToolStripMenuItem quitToolStripMenuItem;
     }
 }

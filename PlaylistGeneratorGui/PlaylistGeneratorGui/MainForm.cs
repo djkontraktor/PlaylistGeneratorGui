@@ -8,6 +8,7 @@ namespace PlaylistGeneratorGui
         #region Private Properties
 
         private PlaylistCollection mAllPlaylists = new PlaylistCollection(new List<Autoplaylist>(), new List<Manualplaylist>());
+        private UndoRedoManager<PlaylistCollection> mUndoHistory;
         private string mPlaylistXmlPath;
         private string mPlaylistOutputPath;
         private string mLocalMusicRootPath;
@@ -15,6 +16,20 @@ namespace PlaylistGeneratorGui
         private bool mUnix = true;
         private DateTime mLastScan = DateTime.MinValue;
         private List<DataGridView> mAllPlaylistGridViews = new List<DataGridView>();
+        private bool mStaleBit;
+        private bool mDataStale
+        {
+            get
+            {
+                return mStaleBit;
+            }
+            set
+            {
+                string staleChar = value ? "*" : string.Empty;
+                this.Text = $"{staleChar}m3u8 Tool v0.1";
+                mStaleBit = value;
+            }
+        }
 
         #endregion
 
@@ -50,10 +65,28 @@ namespace PlaylistGeneratorGui
             }
 
             scan_Button.Enabled = Directory.Exists(mLocalMusicRootPath);
+
+            mUndoHistory = new UndoRedoManager<PlaylistCollection>(collection => collection.DeepClone(), maxHistory: 100);
+
+            mUndoHistory.SaveState(mAllPlaylists);
+
+            UpdateUndoRedoEnableState();
+
+            mDataStale = false;
         }
 
         private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
         {
+            if (mDataStale)
+            {
+                ConfirmClose(e);
+
+                if (e.Cancel)
+                {
+                    return;
+                }
+            }
+
             ProgramOptions options = new ProgramOptions();
 
             options.PlaylistXmlPath = mPlaylistXmlPath;
@@ -123,12 +156,35 @@ namespace PlaylistGeneratorGui
 
         #endregion
 
+        #region Undo/Redo
+
+        private void undo_MenuItem_Click(object sender, EventArgs e)
+        {
+            mAllPlaylists = mUndoHistory.Undo();
+            UpdateGridViews();
+            UpdateUndoRedoEnableState();
+            mDataStale = true;
+        }
+
+        private void redo_MenuItem_Click(object sender, EventArgs e)
+        {
+            mAllPlaylists = mUndoHistory.Redo();
+            UpdateGridViews();
+            UpdateUndoRedoEnableState();
+            mDataStale = true;
+        }
+
+        #endregion
+
         #region Autoplaylists
 
         private void AddAutoplaylist_Click(object sender, EventArgs e)
         {
             mAllPlaylists.Autoplaylists.Add(new Autoplaylist("New Autoplaylist", "", ""));
+            mUndoHistory.SaveState(mAllPlaylists);
+            UpdateUndoRedoEnableState();
             UpdateAutoplaylistGridView();
+            mDataStale = true;
         }
 
         private void RemoveAutoplaylist_Click(object sender, EventArgs e)
@@ -138,7 +194,10 @@ namespace PlaylistGeneratorGui
             if (selected != null)
             {
                 mAllPlaylists.Autoplaylists.Remove(selected);
+                mUndoHistory.SaveState(mAllPlaylists);
+                UpdateUndoRedoEnableState();
                 UpdateAutoplaylistGridView();
+                mDataStale = true;
             }
         }
 
@@ -154,7 +213,10 @@ namespace PlaylistGeneratorGui
                     {
                         mAllPlaylists.Autoplaylists.Remove(selected);
                         mAllPlaylists.Autoplaylists.Add(editor.Playlist);
+                        mUndoHistory.SaveState(mAllPlaylists);
+                        UpdateUndoRedoEnableState();
                         UpdateAutoplaylistGridView();
+                        mDataStale = true;
                     }
                 }
             }
@@ -167,7 +229,10 @@ namespace PlaylistGeneratorGui
         private void AddManualplaylist_Click(object sender, EventArgs e)
         {
             mAllPlaylists.Manualplaylists.Add(new Manualplaylist("New Manual Playlist", new List<string>(), ""));
+            mUndoHistory.SaveState(mAllPlaylists);
+            UpdateUndoRedoEnableState();
             UpdateManualplaylistGridView();
+            mDataStale = true;
         }
 
         private void RemoveManualplaylist_Click(object sender, EventArgs e)
@@ -177,7 +242,10 @@ namespace PlaylistGeneratorGui
             if (selected != null)
             {
                 mAllPlaylists.Manualplaylists.Remove(selected);
+                mUndoHistory.SaveState(mAllPlaylists);
+                UpdateUndoRedoEnableState();
                 UpdateManualplaylistGridView();
+                mDataStale = true;
             }
         }
 
@@ -193,7 +261,10 @@ namespace PlaylistGeneratorGui
                     {
                         mAllPlaylists.Manualplaylists.Remove(selected);
                         mAllPlaylists.Manualplaylists.Add(editor.Playlist);
+                        mUndoHistory.SaveState(mAllPlaylists);
+                        UpdateUndoRedoEnableState();
                         UpdateManualplaylistGridView();
+                        mDataStale = true;
                     }
                 }
             }
@@ -210,6 +281,8 @@ namespace PlaylistGeneratorGui
             if (!string.IsNullOrWhiteSpace(xmlPath))
             {
                 LoadPlaylistXml(xmlPath);
+                mUndoHistory.Clear();
+                mDataStale = false;
             }
         }
 
@@ -220,6 +293,7 @@ namespace PlaylistGeneratorGui
             if (!string.IsNullOrWhiteSpace(xmlPath))
             {
                 SavePlaylistXml(xmlPath);
+                mDataStale = false;
             }
         }
 
@@ -276,6 +350,7 @@ namespace PlaylistGeneratorGui
             {
                 mPlaylistOutputPath = outPath;
                 playlistOutputPath_TextBox.Text = mPlaylistOutputPath;
+                mDataStale = true;
             }
         }
 
@@ -287,6 +362,7 @@ namespace PlaylistGeneratorGui
             {
                 mLocalMusicRootPath = rootPath;
                 musicRoot_TextBox.Text = mLocalMusicRootPath;
+                mDataStale = true;
             }
 
             scan_Button.Enabled = Directory.Exists(mLocalMusicRootPath);
@@ -295,11 +371,18 @@ namespace PlaylistGeneratorGui
         private void ServerTextChanged(object sender, EventArgs e)
         {
             mServerUri = serverUri_TextBox.Text.Trim();
+            mDataStale = true;
         }
 
         private void UseUnix_Changed(object sender, EventArgs e)
         {
             mUnix = unixFormat_CheckBox.Checked;
+            mDataStale = true;
+        }
+
+        private void quitToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
 
         #endregion
@@ -374,6 +457,22 @@ namespace PlaylistGeneratorGui
             }
 
             return string.Empty;
+        }
+
+        private void ConfirmClose(FormClosingEventArgs e)
+        {
+            DialogResult result = MessageBox.Show(this,
+                "You have unsaved changes. Are you sure you want to quit without saving?",
+                "Confirm Exit",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2
+            );
+
+            if (result != DialogResult.Yes)
+            {
+                e.Cancel = true;
+            }
         }
 
         #endregion
@@ -485,6 +584,12 @@ namespace PlaylistGeneratorGui
             removeManualPlaylist_Button.Enabled = !busy;
             editManualPlaylist_Button.Enabled = !busy;
             scan_Button.Enabled = busy ? false : Directory.Exists(mLocalMusicRootPath);
+        }
+
+        private void UpdateUndoRedoEnableState()
+        {
+            undo_MenuItem.Enabled = mUndoHistory.CanUndo;
+            redo_MenuItem.Enabled = mUndoHistory.CanRedo;
         }
 
         #endregion
